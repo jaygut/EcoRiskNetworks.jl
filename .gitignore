@@ -1,0 +1,27 @@
+# Julia standard
+*.jl.cov
+*.jl.*.cov
+*.jl.mem
+deps/deps.jl
+deps/build.log
+Manifest.toml
+docs/build/
+docs/site/
+
+# Demo data and outputs (large/generated files)
+demos/greater_antilles_case_study/data/raw/
+demos/greater_antilles_case_study/data/processed/
+demos/greater_antilles_case_study/results/
+demos/greater_antilles_case_study/figures/
+demos/greater_antilles_case_study/Manifest.toml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
