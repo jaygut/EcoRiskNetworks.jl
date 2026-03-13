@@ -1,7 +1,8 @@
 # 05_spectral_tipping.jl — Scale I: Spectral dynamics and silent catastrophe
 #
 # Experiment 3: Track Jacobian eigenvalues through species removal
-# Demonstrates: eigenvalue crosses zero (instability) before traditional EWS triggers
+# Uses literature-grounded LV parameterization (Yodzis & Innes 1992)
+# Demonstrates: eigenvalue crosses zero (instability) before EWS triggers
 # Produces: results/spectral_trajectories.csv
 
 using EcoRiskNetworks
@@ -22,7 +23,6 @@ mkpath(RES_DIR)
 food_webs = load(joinpath(PROC_DIR, "food_webs.jld2"), "food_webs")
 
 # --- Build Lotka-Volterra parameters ---
-# Use a simplified parameterization for the 265-guild food web
 
 println("Running spectral tipping point analysis...")
 
@@ -34,60 +34,33 @@ for fw in food_webs
     n = nspecies(fw)
     println("\n  $(fw.site_name) ($n species):")
 
-    # Construct interaction matrix from adjacency
-    # A[i,j] < 0 if j is a predator of i (prey loses)
-    # A[i,j] > 0 if j is a prey of i (predator gains)
-    # Diagonal: self-regulation
-    A = zeros(n, n)
-    adj = Matrix(fw.adjacency)
+    # Use literature-grounded parameterization
+    A, r = parameterize_lv(fw;
+        attack_rate=0.5,
+        conversion_efficiency=0.45,
+        self_regulation=-1.0,
+        basal_growth=1.0,
+        rng=rng
+    )
 
-    for i in 1:n, j in 1:n
-        if adj[i, j] == 1  # i is consumed by j
-            A[i, j] = -0.1 * (0.5 + rand(rng))  # predation loss for prey
-            A[j, i] = 0.05 * (0.5 + rand(rng))   # energy gain for predator
-        end
-    end
-    # Self-regulation (carrying capacity)
-    for i in 1:n
-        A[i, i] = -1.0 - 0.5 * rand(rng)
-    end
-
-    # Growth rates: positive for basal species, negative for top predators
-    r = zeros(n)
-    for i in 1:n
-        n_prey = sum(adj[:, i])  # i eats these (incoming to i as predator)
-        n_pred = sum(adj[i, :])  # these eat i (outgoing from i as prey)
-        if n_prey == 0 && n_pred == 0
-            r[i] = 0.5 + rand(rng)  # isolated: moderate growth
-        elseif sum(adj[:, i]) == 0  # no incoming = basal (but note adj is prey→pred)
-            # Actually adj[i,j]=1 means i consumed by j
-            # So species with no column entries eating it are... let me reconsider
-            # adj[i,j]=1: i→j (i consumed by j, j eats i)
-            # Prey of species i: those j where adj[j,i]=1 (j is consumed by i)
-            # Predators of species i: those j where adj[i,j]=1 (i is consumed by j)
-            prey_count = sum(adj[:, i])  # species consumed by i
-            pred_count = sum(adj[i, :])  # species that eat i
-
-            if prey_count == 0  # basal species (no prey)
-                r[i] = 1.0 + rand(rng)
-            else
-                r[i] = 0.1 * (0.5 + rand(rng))
-            end
-        else
-            r[i] = 0.5 * (0.5 + rand(rng))
-        end
-    end
-
-    # Compute equilibrium
-    println("    Computing LV equilibrium...")
-    xstar = solve_equilibrium_lv(A, r)
-    n_feasible = count(x -> x > 0, xstar)
+    # Compute equilibrium with feasibility enforcement
+    println("    Computing LV equilibrium (feasibility enforced)...")
+    result = solve_equilibrium_lv(A, r; enforce_feasibility=true)
+    xstar = result.equilibrium
+    n_feasible = length(result.surviving)
     println("    Feasible species: $n_feasible / $n")
 
     # Use only a subset for tractable spectral analysis
-    # Take the top 30 most-connected species
+    # Take the top 30 most-connected species from surviving set
+    adj = Matrix(fw.adjacency)
     total_degree = [sum(adj[i, :]) + sum(adj[:, i]) for i in 1:n]
-    top_idx = sortperm(total_degree, rev=true)[1:min(30, n)]
+    # Prefer surviving species
+    surviving_set = Set(result.surviving)
+    candidates = sort(
+        filter(i -> i in surviving_set, 1:n),
+        by = i -> total_degree[i], rev=true
+    )
+    top_idx = candidates[1:min(30, length(candidates))]
     sort!(top_idx)
 
     A_sub = A[top_idx, top_idx]
@@ -99,11 +72,18 @@ for fw in food_webs
     fw_sub = FoodWeb(adj_sub, names_sub; site_name=fw.site_name)
 
     # Removal sequence: remove by ascending equilibrium abundance
-    xstar_sub = solve_equilibrium_lv(A_sub, r_sub)
-    removal_order = sortperm(abs.(xstar_sub))  # remove rarest first
+    result_sub = solve_equilibrium_lv(
+        A_sub, r_sub; enforce_feasibility=true
+    )
+    xstar_sub = result_sub.equilibrium
+    removal_order = sortperm(abs.(xstar_sub))
 
-    println("    Computing spectral trajectory ($(length(top_idx)) species)...")
-    traj = spectral_trajectory(fw_sub, A_sub, r_sub, removal_order)
+    println("    Computing spectral trajectory " *
+            "($(length(top_idx)) species)...")
+    traj = spectral_trajectory(
+        fw_sub, A_sub, r_sub, removal_order;
+        enforce_feasibility=true
+    )
     traj.site .= fw.site_name
 
     # Find zero-crossing
@@ -118,6 +98,7 @@ for fw in food_webs
     append!(all_trajectories, traj)
 end
 
-CSV.write(joinpath(RES_DIR, "spectral_trajectories.csv"), all_trajectories)
+CSV.write(joinpath(RES_DIR, "spectral_trajectories.csv"),
+    all_trajectories)
 println("\nResults saved to results/spectral_trajectories.csv")
 println("\nPhase 4 complete.")

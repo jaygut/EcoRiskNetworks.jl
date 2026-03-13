@@ -1,12 +1,14 @@
 # 06_regional_connectivity.jl — Scale II: Regional connectivity analysis
 #
 # Experiment 4: Source/sink/stepping-stone classification
+# Uses quantile-based thresholds for meaningful role differentiation
 # Produces: results/connectivity_roles.csv, results/connectivity_metrics.csv
 
 using EcoRiskNetworks
 using JLD2
 using DataFrames
 using CSV
+using Statistics
 
 const PROC_DIR = joinpath(@__DIR__, "..", "data", "processed")
 const RES_DIR = joinpath(@__DIR__, "..", "results")
@@ -25,10 +27,22 @@ println("  $(nunits(cn)) reef units")
 src_vals = source_strength(cn)
 snk_vals = sink_dependence(cn)
 ss_vals = stepping_stone_value(cn)
+
+# Use quantile-based thresholds for meaningful role differentiation
+# (fixed thresholds produce all-"mixed" when connectivity is dense)
+src_thresh = quantile(filter(>(0), src_vals), 0.7)
+snk_thresh = quantile(filter(>(0), snk_vals), 0.7)
+ss_thresh = quantile(filter(>(0), ss_vals), 0.7)
+
+println("\nRole thresholds (70th percentile of non-zero values):")
+println("  Source: $(round(src_thresh, digits=3))")
+println("  Sink:   $(round(snk_thresh, digits=3))")
+println("  Stepping stone: $(round(ss_thresh, digits=3))")
+
 roles = connectivity_role(cn;
-    source_threshold=0.3,
-    sink_threshold=0.3,
-    stepping_stone_threshold=0.3
+    source_threshold=src_thresh,
+    sink_threshold=snk_thresh,
+    stepping_stone_threshold=ss_thresh
 )
 
 # --- Build results table ---
