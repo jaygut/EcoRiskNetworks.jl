@@ -12,6 +12,7 @@ using XLSX
 using DelimitedFiles
 
 @testset "EcoRiskNetworks.jl" begin
+    include("test_aqua.jl")
     include("test_types.jl")
     include("test_io.jl")
     include("test_topology.jl")
@@ -19,4 +20,5 @@ using DelimitedFiles
     include("test_spectral.jl")
     include("test_connectivity.jl")
     include("test_synthesis.jl")
+    include("test_edge_cases.jl")
 end
