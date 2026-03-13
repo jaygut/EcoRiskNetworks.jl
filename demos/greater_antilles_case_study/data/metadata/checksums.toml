@@ -1,8 +1,16 @@
 # SHA-256 checksums for source data files
-# Computed after initial download in 01_fetch_data.jl
+# Computed from Zenodo mirror of Dryad dataset (record 4992536)
 
 [dryad]
-# Checksums will be populated after data download and inspection
+"857470.item.1.xlsx" = "c8c011e2afa6af1c91a40c27c9e06576a79d1b9627e9e110edb677ae1887c0b2"
+"857470.item.2.xlsx" = "ccb63357eb6a47721a5cef14796992386c664c3a7a81b5b4b030961df4ef39a4"
+"857470.item.3.xlsx" = "beca8d5fb7205616e1f50c7aee1ac9bfdad1e13427e232acf8c4c44c2cb919ed"
+"857470.item.4.xlsx" = "877a0626ccf7bbd9562782ff7d8926cbe39c9d18cb6bcb34e54cb8b737348c8e"
+"857470.item.5.dat" = "632a93168c85b3e55130ac38645bf1ce9c60bbfeaa62f252d96ad1493ab24c80"
+"857470.item.6.dat" = "4a549e21d3c81a1a1470acd08875100ec4ea5e541bbd5aa69ddf238b780a3819"
+"857470.item.7.dat" = "40bdf6357eda60b1ebca2af4db545a5dde64dccb276c39109124ca439d107373"
 
 [tnc]
-# Checksums will be populated after data download and inspection
+# TNC server (tnc.usm.edu) is currently offline
+# Checksum to be added when data becomes available
+# "Reef_Units_Connection_Summary.zip" = ""

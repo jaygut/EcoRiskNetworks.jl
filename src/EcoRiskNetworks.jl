@@ -33,6 +33,7 @@ export nspecies, nlinks, nunits
 
 # Exports — IO
 export load_foodweb_from_dryad, load_connectivity_from_tnc
+export load_connectivity_from_csv, load_connectivity_from_matrix
 export verify_checksum, write_provenance
 
 # Exports — Topology

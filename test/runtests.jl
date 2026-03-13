@@ -7,6 +7,9 @@ using DataFrames
 using Random
 using SHA
 using TOML
+using CSV
+using XLSX
+using DelimitedFiles
 
 @testset "EcoRiskNetworks.jl" begin
     include("test_types.jl")

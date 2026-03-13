@@ -1,10 +1,23 @@
 [dryad]
 doi = "10.5061/dryad.c213h"
-url = "https://datadryad.org/stash/dataset/doi:10.5061/dryad.c213h"
-description = "Caribbean coral reef food webs (Cayman, Cuba, Jamaica)"
-retrieval_date = ""
+url = "https://datadryad.org/dataset/doi:10.5061/dryad.c213h"
+zenodo_mirror = "https://zenodo.org/records/4992536"
+description = "Detailed food web networks of three Greater Antillean coral reef systems: the Cayman Islands, Cuba, and Jamaica (Roopnarine & Hertog, 2012)"
+retrieval_date = "2026-03-13"
+retrieval_source = "zenodo"
+
+[dryad.files]
+"857470.item.1.xlsx" = "Cayman Islands guild descriptions (5 cols: Guild Number, Guild Description, Foraging Habitat, Number of Prey, Prey)"
+"857470.item.2.xlsx" = "Cuba guild descriptions"
+"857470.item.3.xlsx" = "Jamaica guild descriptions"
+"857470.item.4.xlsx" = "Master guild key (6 cols: Guild Number, Taxa, Fish Body Length, Cayman Islands, Cuba, Jamaica; 755 taxa across 265 guilds)"
+"857470.item.5.dat" = "Cayman Islands 265x265 binary adjacency matrix (space-delimited)"
+"857470.item.6.dat" = "Cuba 265x265 binary adjacency matrix (space-delimited)"
+"857470.item.7.dat" = "Jamaica 265x265 binary adjacency matrix (space-delimited)"
 
 [tnc]
-description = "TNC Caribbean reef connectivity - larval dispersal model"
-url = ""
+doi = "10.1371/journal.pone.0144199"
+url = "http://tnc.usm.edu/connectivity/Reef_Units_Connection_Summary.zip"
+description = "TNC Caribbean reef connectivity - larval dispersal model for 423 reef units (Holstein et al., 2015)"
 retrieval_date = ""
+status = "Server offline as of 2026-03-13. Contact TNC or paper authors for data access."
