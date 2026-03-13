@@ -1,0 +1,40 @@
+name = "EcoRiskNetworks"
+uuid = "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+version = "0.1.0"
+
+[deps]
+CSV = "336ed68f-0bac-5ca0-87d4-7b16caf5d00b"
+DataFrames = "a93c6f00-e57d-5684-b7b6-d8193f3e46c0"
+DelimitedFiles = "8bb1440f-4735-579b-a4ab-409b98df4dab"
+Graphs = "86223c79-3864-5bf0-83f7-82e725a168b6"
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
+SHA = "ea8e919c-243c-51af-8825-aaa63cd721ce"
+SparseArrays = "2f01184e-e22b-5df5-ae63-d93ebab69eaf"
+Statistics = "10745b16-79ce-11e8-11f9-7d13ad32a3b2"
+TOML = "fa267f1f-6049-4f14-aa54-33bafae1ed76"
+XLSX = "fdbf4ff8-1666-58a4-91e7-1b58723a45e0"
+
+[weakdeps]
+CairoMakie = "13f3f980-e62b-5c42-98c6-ff1f3baf88f0"
+GraphMakie = "1e5a7de2-7325-4f85-9b6c-8caa9e6cc66b"
+NetworkLayout = "46757867-2c16-5918-afeb-47bfcb05e46a"
+
+[extensions]
+EcoRiskNetworksMakieExt = ["CairoMakie", "GraphMakie", "NetworkLayout"]
+
+[compat]
+CSV = "0.10"
+CairoMakie = "0.12, 0.13"
+DataFrames = "1"
+Graphs = "1"
+GraphMakie = "0.5, 0.6"
+NetworkLayout = "0.4"
+XLSX = "0.10, 0.11"
+julia = "1.10"
+
+[extras]
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[targets]
+test = ["Test"]

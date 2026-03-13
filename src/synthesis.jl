@@ -1,0 +1,175 @@
+"""
+Cross-scale synthesis — combining local fragility with regional centrality.
+"""
+
+"""
+    fragility_index(metrics::Dict{String,Float64};
+                    weights=nothing)
+
+Compute composite local fragility score from component metrics.
+Metrics are z-scored and weighted. Higher = more fragile.
+
+Default metrics and weights:
+- `"connectance"` → -1 (lower connectance = more fragile)
+- `"modularity"` → 1 (higher modularity = more fragile, compartmentalized)
+- `"R50_random"` → -1 (lower R₅₀ = more fragile)
+- `"algebraic_connectivity"` → -1 (lower = more fragile)
+"""
+function fragility_index(
+    metrics::Dict{String,Float64};
+    weights::Union{Nothing,Dict{String,Float64}} = nothing
+)
+    default_weights = Dict(
+        "connectance" => -1.0,
+        "modularity" => 1.0,
+        "R50_random" => -1.0,
+        "algebraic_connectivity" => -1.0
+    )
+    w = weights === nothing ? default_weights : weights
+
+    score = 0.0
+    n = 0
+    for (k, wt) in w
+        if haskey(metrics, k)
+            score += wt * metrics[k]
+            n += 1
+        end
+    end
+    n == 0 && return 0.0
+    return score / n
+end
+
+"""
+    centrality_index(cn::ConnectivityNetwork, node::Int;
+                     weights=nothing)
+
+Composite regional centrality score combining source strength,
+sink dependence, and stepping stone value.
+"""
+function centrality_index(
+    cn::ConnectivityNetwork,
+    node::Int;
+    weights::Union{Nothing,Dict{String,Float64}} = nothing
+)
+    default_weights = Dict(
+        "source" => 1.0,
+        "sink" => 1.0,
+        "stepping_stone" => 1.5
+    )
+    w = weights === nothing ? default_weights : weights
+
+    vals = Dict(
+        "source" => source_strength(cn, node),
+        "sink" => sink_dependence(cn, node),
+        "stepping_stone" => stepping_stone_value(cn)[node]
+    )
+
+    score = 0.0
+    total_w = 0.0
+    for (k, wt) in w
+        if haskey(vals, k)
+            score += wt * vals[k]
+            total_w += abs(wt)
+        end
+    end
+    total_w == 0 && return 0.0
+    return score / total_w
+end
+
+"""
+    cross_scale_category(fragility, centrality;
+                         fragility_threshold=0.0,
+                         centrality_threshold=0.5)
+
+Categorize a site based on fragility and centrality scores.
+
+Returns one of:
+- `:fragile_central` — highest concern (fragile + well-connected)
+- `:fragile_peripheral` — locally vulnerable, regionally isolated
+- `:robust_central` — buffer/keystone (resilient + well-connected)
+- `:robust_peripheral` — low concern
+"""
+function cross_scale_category(
+    fragility::Float64,
+    centrality::Float64;
+    fragility_threshold::Float64 = 0.0,
+    centrality_threshold::Float64 = 0.5
+)
+    is_fragile = fragility > fragility_threshold
+    is_central = centrality > centrality_threshold
+
+    if is_fragile && is_central
+        return :fragile_central
+    elseif is_fragile && !is_central
+        return :fragile_peripheral
+    elseif !is_fragile && is_central
+        return :robust_central
+    else
+        return :robust_peripheral
+    end
+end
+
+"""
+    synthesis_table(food_webs, cn, site_to_unit;
+                    fragility_weights=nothing, centrality_weights=nothing,
+                    fragility_threshold=0.0, centrality_threshold=0.5)
+
+Produce a cross-scale synthesis DataFrame.
+
+# Arguments
+- `food_webs` — vector of `FoodWeb` objects
+- `cn` — `ConnectivityNetwork`
+- `site_to_unit` — Dict mapping site names to unit indices in `cn`
+"""
+function synthesis_table(
+    food_webs::Vector{FoodWeb},
+    cn::ConnectivityNetwork,
+    site_to_unit::Dict{String,Int};
+    fragility_weights::Union{Nothing,Dict{String,Float64}} = nothing,
+    centrality_weights::Union{Nothing,Dict{String,Float64}} = nothing,
+    fragility_threshold::Float64 = 0.0,
+    centrality_threshold::Float64 = 0.5
+)
+    rows = SynthesisResult[]
+
+    for fw in food_webs
+        unit_idx = get(site_to_unit, fw.site_name, nothing)
+        unit_idx === nothing && continue
+
+        # Compute local metrics
+        c = connectance(fw)
+        mod_result = modularity_score(fw)
+        ac = algebraic_connectivity(fw)
+        random_curve = sequential_removal(fw, RandomRemoval())
+        r50 = collapse_threshold(random_curve)
+
+        local_metrics = Dict(
+            "connectance" => c,
+            "modularity" => mod_result.modularity,
+            "algebraic_connectivity" => ac,
+            "R50_random" => r50
+        )
+
+        frag = fragility_index(local_metrics; weights=fragility_weights)
+        cent = centrality_index(cn, unit_idx; weights=centrality_weights)
+        cat = cross_scale_category(
+            frag, cent;
+            fragility_threshold=fragility_threshold,
+            centrality_threshold=centrality_threshold
+        )
+
+        all_metrics = merge(local_metrics, Dict(
+            "source_strength" => source_strength(cn, unit_idx),
+            "sink_dependence" => sink_dependence(cn, unit_idx),
+            "stepping_stone" => stepping_stone_value(cn)[unit_idx],
+            "fragility" => frag,
+            "centrality" => cent
+        ))
+
+        push!(rows, SynthesisResult(
+            cn.unit_ids[unit_idx], frag, cent, cat, all_metrics
+        ))
+    end
+
+    return rows
+end

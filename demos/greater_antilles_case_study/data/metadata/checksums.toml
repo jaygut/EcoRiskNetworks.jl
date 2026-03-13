@@ -1,0 +1,8 @@
+# SHA-256 checksums for source data files
+# Computed after initial download in 01_fetch_data.jl
+
+[dryad]
+# Checksums will be populated after data download and inspection
+
+[tnc]
+# Checksums will be populated after data download and inspection

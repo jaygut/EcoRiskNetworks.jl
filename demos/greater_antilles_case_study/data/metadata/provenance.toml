@@ -1,0 +1,10 @@
+[dryad]
+doi = "10.5061/dryad.c213h"
+url = "https://datadryad.org/stash/dataset/doi:10.5061/dryad.c213h"
+description = "Caribbean coral reef food webs (Cayman, Cuba, Jamaica)"
+retrieval_date = ""
+
+[tnc]
+description = "TNC Caribbean reef connectivity - larval dispersal model"
+url = ""
+retrieval_date = ""

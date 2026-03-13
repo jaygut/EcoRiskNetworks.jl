@@ -1,0 +1,19 @@
+using Test
+using EcoRiskNetworks
+using Graphs
+using SparseArrays
+using LinearAlgebra
+using DataFrames
+using Random
+using SHA
+using TOML
+
+@testset "EcoRiskNetworks.jl" begin
+    include("test_types.jl")
+    include("test_io.jl")
+    include("test_topology.jl")
+    include("test_robustness.jl")
+    include("test_spectral.jl")
+    include("test_connectivity.jl")
+    include("test_synthesis.jl")
+end

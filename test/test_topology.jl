@@ -1,0 +1,63 @@
+@testset "Topology" begin
+    # 5-node chain: 1→2→3→4→5
+    adj_chain = zeros(Int, 5, 5)
+    for i in 1:4
+        adj_chain[i, i+1] = 1
+    end
+    fw_chain = FoodWeb(adj_chain, ["s$i" for i in 1:5]; site_name="chain")
+
+    # Complete directed graph (no self-loops)
+    adj_complete = ones(Int, 4, 4) - I(4)
+    fw_complete = FoodWeb(
+        Int.(adj_complete),
+        ["s$i" for i in 1:4]; site_name="complete"
+    )
+
+    @testset "connectance" begin
+        # Chain: 4 links / 5² = 0.16
+        @test connectance(fw_chain) ≈ 4 / 25
+        # Complete: 12 links / 4² = 0.75
+        @test connectance(fw_complete) ≈ 12 / 16
+    end
+
+    @testset "algebraic_connectivity" begin
+        # Single node
+        fw1 = FoodWeb(zeros(Int, 1, 1), ["s1"])
+        @test algebraic_connectivity(fw1) == 0.0
+
+        # Complete graph has high algebraic connectivity
+        ac = algebraic_connectivity(fw_complete)
+        @test ac > 0
+
+        # Disconnected graph has 0 algebraic connectivity
+        adj_disc = zeros(Int, 4, 4)
+        adj_disc[1, 2] = 1
+        adj_disc[3, 4] = 1
+        fw_disc = FoodWeb(adj_disc, ["s$i" for i in 1:4])
+        @test algebraic_connectivity(fw_disc) ≈ 0.0 atol=1e-10
+    end
+
+    @testset "kcore_decomposition" begin
+        shells = kcore_decomposition(fw_chain)
+        @test haskey(shells, 1)
+        # Endpoints of chain have degree 1, so core number 1
+    end
+
+    @testset "degree_summary" begin
+        ds = degree_summary(fw_chain)
+        @test ds.mean_in == ds.mean_out  # Same total in/out for directed
+        @test ds.max_in == 1
+        @test ds.max_out == 1
+    end
+
+    @testset "betweenness_summary" begin
+        bs = betweenness_summary(fw_chain)
+        @test bs.max >= 0.0
+    end
+
+    @testset "modularity_score" begin
+        mod = modularity_score(fw_chain)
+        @test mod.modularity isa Float64
+        @test length(mod.partition) == 5
+    end
+end
