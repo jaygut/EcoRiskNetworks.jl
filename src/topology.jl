@@ -3,6 +3,18 @@ Structural topology metrics for food webs.
 """
 
 """
+Build undirected projection of a food web, skipping self-loops.
+"""
+function _undirected_projection(fw::FoodWeb)
+    g = SimpleGraph(nspecies(fw))
+    for e in edges(fw.graph)
+        s, d = src(e), dst(e)
+        s != d && add_edge!(g, s, d)
+    end
+    return g
+end
+
+"""
     connectance(fw::FoodWeb)
 
 Directed connectance: L / S² where L = number of links, S = number of species.
@@ -20,10 +32,7 @@ Compute modularity using label propagation on the undirected projection.
 Returns `(modularity_value, partition)`.
 """
 function modularity_score(fw::FoodWeb)
-    g_undir = SimpleGraph(nspecies(fw))
-    for e in edges(fw.graph)
-        add_edge!(g_undir, src(e), dst(e))
-    end
+    g_undir = _undirected_projection(fw)
     partition = Graphs.label_propagation(g_undir)[1]
     mod_val = Graphs.modularity(g_undir, partition)
     return (modularity = mod_val, partition = partition)
@@ -39,10 +48,7 @@ function algebraic_connectivity(fw::FoodWeb)
     n = nspecies(fw)
     n <= 1 && return 0.0
 
-    g_undir = SimpleGraph(n)
-    for e in edges(fw.graph)
-        add_edge!(g_undir, src(e), dst(e))
-    end
+    g_undir = _undirected_projection(fw)
 
     L = Matrix(Float64.(laplacian_matrix(g_undir)))
     evals = eigvals(Symmetric(L))
@@ -56,10 +62,7 @@ K-core decomposition of the undirected projection.
 Returns a Dict mapping core number to vector of species indices.
 """
 function kcore_decomposition(fw::FoodWeb)
-    g_undir = SimpleGraph(nspecies(fw))
-    for e in edges(fw.graph)
-        add_edge!(g_undir, src(e), dst(e))
-    end
+    g_undir = _undirected_projection(fw)
 
     core_nums = Graphs.core_number(g_undir)
     shells = Dict{Int,Vector{Int}}()

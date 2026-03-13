@@ -70,10 +70,11 @@ function sequential_removal(
         metric_value = Float64[]
     )
 
-    # Build working copy as undirected for component tracking
+    # Build working copy as undirected for component tracking (skip self-loops)
     g = SimpleGraph(n)
     for e in edges(fw.graph)
-        add_edge!(g, src(e), dst(e))
+        s, d = src(e), dst(e)
+        s != d && add_edge!(g, s, d)
     end
 
     remaining = Set(1:n)
