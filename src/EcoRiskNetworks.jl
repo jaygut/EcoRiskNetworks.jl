@@ -22,6 +22,7 @@ include("robustness.jl")
 include("spectral.jl")
 include("connectivity.jl")
 include("synthesis.jl")
+include("dynamics.jl")
 
 # Exports — Types
 export FoodWeb, ConnectivityNetwork, SynthesisResult, CommunityJacobian
@@ -44,7 +45,7 @@ export kcore_decomposition, degree_summary, betweenness_summary
 export sequential_removal, robustness_curve, collapse_threshold
 
 # Exports — Spectral
-export build_jacobian, solve_equilibrium_lv
+export build_jacobian, solve_equilibrium_lv, parameterize_lv
 export jacobian_eigenvalues, dominant_eigenvalue, is_stable
 export spectral_trajectory, early_warning_signals
 
@@ -55,6 +56,12 @@ export connectivity_role, node_removal_impact
 # Exports — Synthesis
 export fragility_index, centrality_index
 export cross_scale_category, synthesis_table
+
+# Exports — Dynamics
+export bifurcation_sweep, cascade_extinction
+export reactivity, reactivity_trajectory
+export silent_catastrophe_sweep, spectral_sensitivity
+export fishing_pressure_modifier, nutrient_loading_modifier
 
 # Stub plot functions (overridden by Makie extension)
 function plot_foodweb end

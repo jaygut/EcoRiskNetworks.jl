@@ -7,11 +7,14 @@ Cross-scale synthesis — combining local fragility with regional centrality.
                     weights=nothing)
 
 Compute composite local fragility score from component metrics.
-Metrics are z-scored and weighted. Higher = more fragile.
+Single-site mode: raw weighted sum (un-normalized). For cross-site
+comparison, use the multi-site method which z-scores across sites.
+
+Higher = more fragile.
 
 Default metrics and weights:
 - `"connectance"` → -1 (lower connectance = more fragile)
-- `"modularity"` → 1 (higher modularity = more fragile, compartmentalized)
+- `"modularity"` → -1 (higher modularity = more buffered, less fragile)
 - `"R50_random"` → -1 (lower R₅₀ = more fragile)
 - `"algebraic_connectivity"` → -1 (lower = more fragile)
 """
@@ -21,7 +24,7 @@ function fragility_index(
 )
     default_weights = Dict(
         "connectance" => -1.0,
-        "modularity" => 1.0,
+        "modularity" => -1.0,
         "R50_random" => -1.0,
         "algebraic_connectivity" => -1.0
     )
@@ -37,6 +40,69 @@ function fragility_index(
     end
     n == 0 && return 0.0
     return score / n
+end
+
+"""
+    fragility_index(all_metrics::Vector{Dict{String,Float64}};
+                    weights=nothing)
+
+Multi-site fragility index with z-scoring across sites.
+Each metric is standardized to mean=0, std=1 across sites before
+computing the weighted sum. This ensures metrics on different scales
+(e.g., connectance ∈ [0,1] vs algebraic_connectivity ∈ [0,n])
+are comparable.
+
+Returns a vector of fragility scores, one per site.
+"""
+function fragility_index(
+    all_metrics::Vector{Dict{String,Float64}};
+    weights::Union{Nothing,Dict{String,Float64}} = nothing
+)
+    default_weights = Dict(
+        "connectance" => -1.0,
+        "modularity" => -1.0,
+        "R50_random" => -1.0,
+        "algebraic_connectivity" => -1.0
+    )
+    w = weights === nothing ? default_weights : weights
+
+    n_sites = length(all_metrics)
+    n_sites == 0 && return Float64[]
+
+    # Collect all metric keys that appear in at least one site
+    metric_keys = String[]
+    for k in keys(w)
+        if any(haskey(m, k) for m in all_metrics)
+            push!(metric_keys, k)
+        end
+    end
+
+    isempty(metric_keys) && return zeros(n_sites)
+
+    # Compute mean and std for each metric across sites
+    μ = Dict{String,Float64}()
+    σ = Dict{String,Float64}()
+    for k in metric_keys
+        vals = Float64[get(m, k, 0.0) for m in all_metrics]
+        μ[k] = mean(vals)
+        σ[k] = std(vals)
+    end
+
+    # Z-score and weight
+    scores = zeros(n_sites)
+    for (i, m) in enumerate(all_metrics)
+        s = 0.0
+        n_used = 0
+        for k in metric_keys
+            v = get(m, k, 0.0)
+            z = σ[k] > 0 ? (v - μ[k]) / σ[k] : 0.0
+            s += w[k] * z
+            n_used += 1
+        end
+        scores[i] = n_used > 0 ? s / n_used : 0.0
+    end
+
+    return scores
 end
 
 """
@@ -112,14 +178,17 @@ end
 """
     synthesis_table(food_webs, cn, site_to_unit;
                     fragility_weights=nothing, centrality_weights=nothing,
-                    fragility_threshold=0.0, centrality_threshold=0.5)
+                    fragility_threshold=0.0, centrality_threshold=0.5,
+                    nrandom=50, precomputed_r50=nothing)
 
-Produce a cross-scale synthesis DataFrame.
+Produce a cross-scale synthesis using z-scored fragility (two-pass).
 
 # Arguments
 - `food_webs` — vector of `FoodWeb` objects
 - `cn` — `ConnectivityNetwork`
 - `site_to_unit` — Dict mapping site names to unit indices in `cn`
+- `nrandom` — number of random removal replicates for R₅₀
+- `precomputed_r50` — Dict mapping site names to precomputed R₅₀ values
 """
 function synthesis_table(
     food_webs::Vector{FoodWeb},
@@ -128,20 +197,46 @@ function synthesis_table(
     fragility_weights::Union{Nothing,Dict{String,Float64}} = nothing,
     centrality_weights::Union{Nothing,Dict{String,Float64}} = nothing,
     fragility_threshold::Float64 = 0.0,
-    centrality_threshold::Float64 = 0.5
+    centrality_threshold::Float64 = 0.5,
+    nrandom::Int = 50,
+    precomputed_r50::Union{Nothing,Dict{String,Float64}} = nothing
 )
-    rows = SynthesisResult[]
+    # Pass 1: Collect all site metrics
+    site_metrics = Dict{String,Float64}[]
+    site_indices = Int[]
+    site_fws = FoodWeb[]
 
     for fw in food_webs
         unit_idx = get(site_to_unit, fw.site_name, nothing)
         unit_idx === nothing && continue
 
-        # Compute local metrics
         c = connectance(fw)
         mod_result = modularity_score(fw)
         ac = algebraic_connectivity(fw)
-        random_curve = sequential_removal(fw, RandomRemoval())
-        r50 = collapse_threshold(random_curve)
+
+        r50 = if precomputed_r50 !== nothing &&
+                  haskey(precomputed_r50, fw.site_name)
+            precomputed_r50[fw.site_name]
+        else
+            random_curve = sequential_removal(
+                fw, RandomRemoval();
+                rng = MersenneTwister(42)
+            )
+            # Average over nrandom replicates
+            if nrandom > 1
+                r50_vals = Float64[]
+                for rep in 1:nrandom
+                    rc = sequential_removal(
+                        fw, RandomRemoval();
+                        rng = MersenneTwister(42 + rep)
+                    )
+                    push!(r50_vals, collapse_threshold(rc))
+                end
+                mean(r50_vals)
+            else
+                collapse_threshold(random_curve)
+            end
+        end
 
         local_metrics = Dict(
             "connectance" => c,
@@ -150,15 +245,34 @@ function synthesis_table(
             "R50_random" => r50
         )
 
-        frag = fragility_index(local_metrics; weights=fragility_weights)
-        cent = centrality_index(cn, unit_idx; weights=centrality_weights)
+        push!(site_metrics, local_metrics)
+        push!(site_indices, unit_idx)
+        push!(site_fws, fw)
+    end
+
+    isempty(site_metrics) && return SynthesisResult[]
+
+    # Pass 2: Z-scored fragility across all sites
+    frag_scores = fragility_index(
+        site_metrics; weights=fragility_weights
+    )
+
+    # Build results
+    rows = SynthesisResult[]
+    for (i, (fw, unit_idx, metrics)) in enumerate(
+        zip(site_fws, site_indices, site_metrics)
+    )
+        frag = frag_scores[i]
+        cent = centrality_index(
+            cn, unit_idx; weights=centrality_weights
+        )
         cat = cross_scale_category(
             frag, cent;
             fragility_threshold=fragility_threshold,
             centrality_threshold=centrality_threshold
         )
 
-        all_metrics = merge(local_metrics, Dict(
+        all_metrics = merge(metrics, Dict(
             "source_strength" => source_strength(cn, unit_idx),
             "sink_dependence" => sink_dependence(cn, unit_idx),
             "stepping_stone" => stepping_stone_value(cn)[unit_idx],

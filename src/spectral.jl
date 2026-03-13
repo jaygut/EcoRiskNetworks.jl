@@ -20,7 +20,8 @@ end
 
 """
     build_jacobian(fw, interaction_matrix, growth_rates;
-                   equilibrium=nothing, carrying_capacities=nothing)
+                   equilibrium=nothing, carrying_capacities=nothing,
+                   enforce_feasibility=false)
 
 Build a community Jacobian from a food web and Lotka-Volterra parameters.
 
@@ -36,7 +37,8 @@ function build_jacobian(
     A::AbstractMatrix{<:Real},
     r::AbstractVector{<:Real};
     equilibrium::Union{Nothing,AbstractVector{<:Real}} = nothing,
-    carrying_capacities::Union{Nothing,AbstractVector{<:Real}} = nothing
+    carrying_capacities::Union{Nothing,AbstractVector{<:Real}} = nothing,
+    enforce_feasibility::Bool = false
 )
     n = nspecies(fw)
     @assert size(A) == (n, n) "Interaction matrix must match species count"
@@ -44,6 +46,9 @@ function build_jacobian(
 
     xstar = if equilibrium !== nothing
         Float64.(equilibrium)
+    elseif enforce_feasibility
+        solve_equilibrium_lv(A, r;
+            enforce_feasibility=true).equilibrium
     else
         solve_equilibrium_lv(A, r)
     end
@@ -63,20 +68,131 @@ function build_jacobian(
 end
 
 """
-    solve_equilibrium_lv(A, r)
+    solve_equilibrium_lv(A, r; enforce_feasibility=false)
 
 Analytical Lotka-Volterra equilibrium: x* = -A⁻¹r.
-Warns if any equilibrium abundances are negative (infeasible).
+
+When `enforce_feasibility=true`, iteratively removes species with
+negative equilibrium abundances: sets them to zero, removes their
+rows/cols, re-solves. Returns a named tuple `(equilibrium, surviving)`
+where `equilibrium` is the full-length vector (zeros for extinct
+species) and `surviving` is the vector of surviving indices.
+
+When `enforce_feasibility=false` (default), returns just the
+equilibrium vector (backward compatible) and warns if infeasible.
 """
 function solve_equilibrium_lv(
     A::AbstractMatrix{<:Real},
-    r::AbstractVector{<:Real}
+    r::AbstractVector{<:Real};
+    enforce_feasibility::Bool = false
 )
-    xstar = -A \ r
-    if any(x -> x < 0, xstar)
-        @warn "LV equilibrium has negative abundances (infeasible). Consider numerical solver."
+    if !enforce_feasibility
+        xstar = -A \ r
+        if any(x -> x < 0, xstar)
+            @warn "LV equilibrium has negative abundances " *
+                  "(infeasible). Consider enforce_feasibility=true."
+        end
+        return Float64.(xstar)
     end
-    return Float64.(xstar)
+
+    # Iterative feasibility enforcement
+    n = size(A, 1)
+    surviving = collect(1:n)
+    A_work = Float64.(Matrix(A))
+    r_work = Float64.(Vector(r))
+
+    max_iter = n  # at most remove all species
+    for _ in 1:max_iter
+        length(surviving) == 0 && break
+
+        A_sub = A_work[surviving, surviving]
+        r_sub = r_work[surviving]
+
+        xstar_sub = -A_sub \ r_sub
+
+        neg_idx = findall(x -> x < 0, xstar_sub)
+        if isempty(neg_idx)
+            # All feasible — build full vector
+            xfull = zeros(n)
+            for (i, si) in enumerate(surviving)
+                xfull[si] = xstar_sub[i]
+            end
+            return (equilibrium=xfull, surviving=surviving)
+        end
+
+        # Remove species with negative abundances
+        to_remove = Set(surviving[neg_idx])
+        surviving = filter(s -> !(s in to_remove), surviving)
+    end
+
+    # All species extinct
+    return (equilibrium=zeros(n), surviving=Int[])
+end
+
+"""
+    parameterize_lv(fw::FoodWeb;
+        attack_rate=0.5, conversion_efficiency=0.45,
+        self_regulation=-1.0, basal_growth=1.0, rng=nothing)
+
+Literature-grounded Lotka-Volterra parameterization based on
+Yodzis & Innes 1992 / Brose et al. 2006 allometric ranges.
+
+Returns `(A, r)` where `A` is the interaction matrix and `r` is the
+growth rate vector.
+
+- Basal species (no prey): `r[i] = basal_growth`
+- Consumer species: `r[i] = -0.1 * basal_growth` (metabolic loss)
+- Predation: `A[prey, pred] = -attack_rate`, `A[pred, prey] =
+  attack_rate * conversion_efficiency`
+- Self-regulation: `A[i, i] = self_regulation` for all species
+- Small random perturbation (±10%) on interaction strengths
+  when `rng` is provided
+"""
+function parameterize_lv(
+    fw::FoodWeb;
+    attack_rate::Float64 = 0.5,
+    conversion_efficiency::Float64 = 0.45,
+    self_regulation::Float64 = -1.0,
+    basal_growth::Float64 = 1.0,
+    rng::Union{AbstractRNG,Nothing} = nothing
+)
+    n = nspecies(fw)
+    adj = Matrix(fw.adjacency)
+
+    A = zeros(n, n)
+    r = zeros(n)
+
+    # Identify basal species (no prey = no incoming edges as predator)
+    # adj[i,j]=1 means i consumed by j. prey of species i: those j
+    # where adj[j,i]=1
+    is_basal = Bool[sum(adj[:, i]) == 0 for i in 1:n]
+
+    # Growth rates
+    for i in 1:n
+        if is_basal[i]
+            r[i] = basal_growth
+        else
+            r[i] = -0.1 * basal_growth
+        end
+    end
+
+    # Self-regulation
+    for i in 1:n
+        A[i, i] = self_regulation
+    end
+
+    # Trophic interactions
+    for i in 1:n, j in 1:n
+        if adj[i, j] == 1  # i consumed by j
+            noise = rng !== nothing ?
+                (0.9 + 0.2 * rand(rng)) : 1.0
+            A[i, j] = -attack_rate * noise  # prey loss
+            A[j, i] = attack_rate *
+                conversion_efficiency * noise  # pred gain
+        end
+    end
+
+    return (A=A, r=r)
 end
 
 """
@@ -109,7 +225,8 @@ end
 
 """
     spectral_trajectory(fw, A, r, removal_sequence;
-                        equilibrium=nothing)
+                        equilibrium=nothing,
+                        enforce_feasibility=true)
 
 Track the dominant eigenvalue through sequential species removal.
 
@@ -125,7 +242,8 @@ function spectral_trajectory(
     A::AbstractMatrix{<:Real},
     r::AbstractVector{<:Real},
     removal_sequence::Vector{Int};
-    equilibrium::Union{Nothing,AbstractVector{<:Real}} = nothing
+    equilibrium::Union{Nothing,AbstractVector{<:Real}} = nothing,
+    enforce_feasibility::Bool = true
 )
     n = nspecies(fw)
     remaining = collect(1:n)
@@ -140,7 +258,16 @@ function spectral_trajectory(
     n_sp = Int[n]
 
     # Initial Jacobian
-    xstar = equilibrium !== nothing ? Float64.(equilibrium) : solve_equilibrium_lv(A_work, r_work)
+    xstar = if equilibrium !== nothing
+        Float64.(equilibrium)
+    elseif enforce_feasibility
+        result = solve_equilibrium_lv(
+            A_work, r_work; enforce_feasibility=true
+        )
+        result.equilibrium
+    else
+        solve_equilibrium_lv(A_work, r_work)
+    end
     J_mat = diagm(xstar) * A_work
     dom = sort(eigvals(J_mat), by = real, rev = true)[1]
     push!(dom_real, real(dom))
@@ -161,9 +288,26 @@ function spectral_trajectory(
         r_sub = r_work[remaining]
 
         # Recompute equilibrium and Jacobian
-        xstar_sub = solve_equilibrium_lv(A_sub, r_sub)
+        if enforce_feasibility
+            result = solve_equilibrium_lv(
+                A_sub, r_sub; enforce_feasibility=true
+            )
+            xstar_sub = result.equilibrium[
+                1:length(remaining)]
+            # Use only surviving species values
+            # (result already has correct length for
+            # the subsystem)
+            xstar_sub = zeros(nr)
+            for (i, si) in enumerate(result.surviving)
+                xstar_sub[si] = result.equilibrium[si]
+            end
+        else
+            xstar_sub = solve_equilibrium_lv(A_sub, r_sub)
+        end
         J_sub = diagm(xstar_sub) * A_sub
-        dom = sort(eigvals(J_sub), by = real, rev = true)[1]
+        dom = sort(
+            eigvals(J_sub), by = real, rev = true
+        )[1]
 
         push!(steps, step)
         push!(names, fw.species_names[sp_idx])
@@ -221,7 +365,8 @@ function early_warning_signals(
         μ = mean(segment)
         σ = std(segment)
         if σ > 0
-            push!(skewnesses, mean(((segment .- μ) ./ σ) .^ 3))
+            push!(skewnesses,
+                mean(((segment .- μ) ./ σ) .^ 3))
         else
             push!(skewnesses, 0.0)
         end

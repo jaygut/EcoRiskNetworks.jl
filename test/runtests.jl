@@ -10,6 +10,7 @@ using TOML
 using CSV
 using XLSX
 using DelimitedFiles
+using Statistics
 
 @testset "EcoRiskNetworks.jl" begin
     include("test_aqua.jl")
@@ -20,5 +21,6 @@ using DelimitedFiles
     include("test_spectral.jl")
     include("test_connectivity.jl")
     include("test_synthesis.jl")
+    include("test_dynamics.jl")
     include("test_edge_cases.jl")
 end
