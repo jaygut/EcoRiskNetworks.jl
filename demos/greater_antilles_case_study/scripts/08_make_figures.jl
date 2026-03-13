@@ -277,41 +277,105 @@ println("Generating Figure 5: Connectivity map...")
 conn = CSV.read(joinpath(RES_DIR, "connectivity_metrics.csv"),
     DataFrame)
 
-fig5 = Figure(size = (1200, 800))
+fig5 = Figure(size = (1400, 900))
 ax5 = Axis(fig5[1, 1];
     xlabel = "Longitude (°W)",
     ylabel = "Latitude (°N)",
-    title = "Caribbean Reef Connectivity Network",
-    aspect = DataAspect()
+    title = "Greater Antilles Reef Connectivity Network",
+    aspect = DataAspect(),
+    backgroundcolor = colorant"#D6EAF8",  # ocean blue
 )
 
-# Coastline outlines
-coast_cuba = [
-    (-84.9, 21.9), (-84.0, 21.8), (-82.5, 21.5),
-    (-81.0, 22.0), (-80.0, 22.5), (-79.2, 22.4),
-    (-77.7, 20.0), (-74.1, 20.3), (-75.1, 21.0),
-    (-77.0, 21.5), (-78.0, 22.7), (-79.5, 23.2),
-    (-80.5, 23.2), (-81.8, 23.2), (-83.0, 23.0),
-    (-84.0, 22.7), (-84.9, 21.9)
+# --- Detailed coastline polygons ---
+# Cuba (detailed, ~60 points around the island)
+coast_cuba_north = [
+    (-84.95, 21.85), (-84.50, 21.80), (-84.00, 22.00),
+    (-83.55, 22.20), (-83.15, 22.40), (-82.70, 23.00),
+    (-82.30, 23.10), (-81.85, 23.15), (-81.40, 23.20),
+    (-81.00, 23.15), (-80.60, 23.05), (-80.30, 22.95),
+    (-80.05, 22.80), (-79.80, 22.70), (-79.55, 22.80),
+    (-79.20, 22.70), (-78.85, 22.55), (-78.50, 22.45),
+    (-78.10, 22.30), (-77.70, 22.15), (-77.10, 21.70),
+    (-76.85, 21.50), (-76.60, 21.25), (-76.20, 20.85),
+    (-75.80, 20.35), (-75.60, 20.10), (-75.10, 19.85),
+    (-74.15, 20.10), (-74.30, 20.30),
 ]
+coast_cuba_south = [
+    (-74.30, 20.30), (-74.60, 20.60), (-75.30, 20.80),
+    (-76.00, 21.00), (-76.50, 21.20), (-77.00, 21.50),
+    (-77.60, 21.75), (-78.00, 21.90), (-78.40, 22.10),
+    (-78.80, 22.00), (-79.10, 21.80), (-79.60, 21.60),
+    (-79.90, 21.40), (-80.30, 21.55), (-80.80, 21.80),
+    (-81.20, 21.90), (-81.60, 21.80), (-82.10, 21.50),
+    (-82.50, 21.40), (-83.00, 21.60), (-83.40, 21.80),
+    (-83.80, 21.80), (-84.20, 21.75), (-84.50, 21.70),
+    (-84.75, 21.75), (-84.95, 21.85),
+]
+coast_cuba = vcat(coast_cuba_north, coast_cuba_south)
+
+# Jamaica (detailed)
 coast_jamaica = [
-    (-78.4, 18.2), (-77.9, 18.5), (-76.2, 18.3),
-    (-76.2, 17.7), (-77.0, 17.7), (-78.4, 18.2)
-]
-coast_cayman = [
-    (-81.4, 19.25), (-81.0, 19.25), (-81.0, 19.4),
-    (-81.4, 19.4), (-81.4, 19.25)
+    (-78.37, 18.23), (-78.20, 18.40), (-77.95, 18.47),
+    (-77.70, 18.50), (-77.40, 18.45), (-77.10, 18.40),
+    (-76.80, 18.38), (-76.50, 18.30), (-76.25, 18.25),
+    (-76.18, 18.15), (-76.20, 17.97), (-76.30, 17.85),
+    (-76.50, 17.77), (-76.80, 17.73), (-77.10, 17.72),
+    (-77.40, 17.73), (-77.70, 17.78), (-78.00, 17.85),
+    (-78.20, 18.00), (-78.35, 18.15), (-78.37, 18.23),
 ]
 
-for coast in [coast_cuba, coast_jamaica, coast_cayman]
+# Grand Cayman
+coast_grand_cayman = [
+    (-81.42, 19.26), (-81.35, 19.35), (-81.20, 19.38),
+    (-81.05, 19.37), (-80.92, 19.32), (-80.90, 19.28),
+    (-80.95, 19.25), (-81.10, 19.23), (-81.25, 19.24),
+    (-81.42, 19.26),
+]
+
+# Little Cayman + Cayman Brac (simplified as one)
+coast_cayman_brac = [
+    (-80.12, 19.68), (-80.05, 19.72), (-79.80, 19.73),
+    (-79.72, 19.71), (-79.72, 19.68), (-79.85, 19.66),
+    (-80.05, 19.66), (-80.12, 19.68),
+]
+
+# Hispaniola (partial west coast, for geographic context)
+coast_hispaniola = [
+    (-74.45, 18.10), (-74.10, 18.50), (-73.60, 18.60),
+    (-73.40, 18.50), (-72.80, 18.50), (-72.30, 18.60),
+    (-71.80, 18.70), (-71.65, 19.15), (-71.70, 19.60),
+    (-72.00, 19.80), (-72.30, 19.90), (-72.80, 19.80),
+    (-73.10, 19.95), (-73.40, 19.90), (-73.60, 19.95),
+    (-73.85, 19.70), (-74.10, 19.75), (-74.45, 19.60),
+    (-74.70, 19.45), (-74.50, 18.90), (-74.30, 18.60),
+    (-74.15, 18.30), (-74.45, 18.10),
+]
+
+# Bahamas (Andros + Great Inagua for context)
+coast_andros = [
+    (-78.50, 24.00), (-78.10, 24.60), (-77.80, 25.00),
+    (-77.55, 24.80), (-77.50, 24.40), (-77.60, 24.10),
+    (-77.80, 23.80), (-78.10, 23.75), (-78.50, 24.00),
+]
+coast_inagua = [
+    (-73.70, 20.95), (-73.40, 21.15), (-73.00, 21.10),
+    (-73.00, 20.90), (-73.30, 20.75), (-73.70, 20.95),
+]
+
+# Draw all land masses
+land_color = colorant"#F5F0E1"  # warm cream for land
+shore_color = colorant"#8B7D6B"
+for coast in [coast_cuba, coast_jamaica, coast_grand_cayman,
+              coast_cayman_brac, coast_hispaniola,
+              coast_andros, coast_inagua]
     poly!(ax5,
         Point2f[(c[1], c[2]) for c in coast];
-        color = colorant"#E8E8E8",
-        strokecolor = colorant"#888888",
-        strokewidth = 1.0)
+        color = land_color,
+        strokecolor = shore_color,
+        strokewidth = 1.2)
 end
 
-# Connectivity edges
+# --- Connectivity edges ---
 using JLD2
 cn_data = load(joinpath(@__DIR__, "..", "data", "processed",
     "connectivity.jld2"), "connectivity")
@@ -322,18 +386,26 @@ n_units = size(W, 1)
 nonzero_w = filter(>(0), vec(W))
 if !isempty(nonzero_w)
     w_thresh = quantile(nonzero_w, 0.75)
+    w_max = maximum(W)
     for i in 1:n_units, j in 1:n_units
         W[i, j] > w_thresh || continue
-        alpha = min(1.0, W[i, j] / maximum(W))
-        lines!(ax5,
-            [coords[i, 1], coords[j, 1]],
-            [coords[i, 2], coords[j, 2]];
-            color = (colorant"#4477AA", 0.15 + 0.3 * alpha),
-            linewidth = 0.6 + 2.0 * alpha)
+        alpha = min(1.0, W[i, j] / w_max)
+        # Draw curved arcs for visual appeal
+        x1, y1 = coords[i, 1], coords[i, 2]
+        x2, y2 = coords[j, 1], coords[j, 2]
+        # Simple bezier midpoint offset
+        mx = (x1 + x2) / 2 + 0.15 * (y2 - y1)
+        my = (y1 + y2) / 2 - 0.15 * (x2 - x1)
+        ts = range(0, 1, length=20)
+        xs = @. (1-ts)^2 * x1 + 2*(1-ts)*ts * mx + ts^2 * x2
+        ys = @. (1-ts)^2 * y1 + 2*(1-ts)*ts * my + ts^2 * y2
+        lines!(ax5, xs, ys;
+            color = (colorant"#2C5F8A", 0.12 + 0.35 * alpha),
+            linewidth = 0.5 + 2.5 * alpha)
     end
 end
 
-# Nodes by role
+# --- Nodes by role (draw isolated first, then active roles on top) ---
 for role_name in ["isolated", "mixed", "stepping_stone",
                   "strong_sink", "strong_source"]
     sub = filter(:role => ==(role_name), conn)
@@ -343,21 +415,25 @@ for role_name in ["isolated", "mixed", "stepping_stone",
         color = role_color(role_name),
         markersize = ms,
         label = replace(role_name, "_" => " "),
-        strokewidth = 0.8, strokecolor = :white)
+        strokewidth = 1.2, strokecolor = :white)
 end
 
-# Island labels — large and bold
-text!(ax5, -82.0, 23.7;
-    text = "Cuba", fontsize = 20, font = :bold,
-    color = colorant"#444444", align = (:center, :bottom))
-text!(ax5, -77.5, 17.2;
+# --- Island labels ---
+text!(ax5, -80.0, 24.0;
+    text = "Cuba", fontsize = 22, font = :bold,
+    color = colorant"#3C3C3C", align = (:center, :bottom))
+text!(ax5, -77.2, 17.2;
     text = "Jamaica", fontsize = 18, font = :bold,
-    color = colorant"#444444", align = (:center, :top))
-text!(ax5, -81.1, 20.0;
-    text = "Cayman Is.", fontsize = 16, font = :bold,
-    color = colorant"#444444", align = (:center, :bottom))
+    color = colorant"#3C3C3C", align = (:center, :top))
+text!(ax5, -81.6, 19.0;
+    text = "Cayman\nIslands", fontsize = 14, font = :bold,
+    color = colorant"#3C3C3C", align = (:right, :center))
+text!(ax5, -73.0, 20.2;
+    text = "Hispaniola", fontsize = 14,
+    color = colorant"#777777", align = (:center, :center))
 
-axislegend(ax5; position = :rb)
+axislegend(ax5; position = :rb, labelsize = 14,
+    framevisible = true, backgroundcolor = (:white, 0.85))
 
 save_fig(fig5, "fig05_connectivity_map")
 
@@ -513,25 +589,17 @@ save_fig(fig6, "fig06_synthesis_grid")
 # Figure 7: Food Web Network Diagrams
 # ===================================================================
 
-println("Generating Figure 7: Food web diagrams...")
+println("Generating Figure 7: Food web adjacency structure...")
 
 food_webs = load(joinpath(@__DIR__, "..", "data", "processed",
     "food_webs.jld2"), "food_webs")
 
-fig7 = Figure(size = (1700, 650))
+fig7 = Figure(size = (1800, 600))
 
 for (i, fw) in enumerate(food_webs)
-    ax = Axis(fig7[1, i];
-        title = "($('a' + i - 1)) $(fw.site_name)\n" *
-                "($(nv(fw.graph)) guilds, $(ne(fw.graph)) links)",
-        titlesize = 20,
-        aspect = DataAspect()
-    )
-    hidedecorations!(ax; label=false)
-    hidespines!(ax)
-
     n = nv(fw.graph)
 
+    # Build undirected graph (no self-loops) for k-core
     g_undir = SimpleGraph(n)
     for e in edges(fw.graph)
         s, d = src(e), dst(e)
@@ -541,32 +609,67 @@ for (i, fw) in enumerate(food_webs)
     core_nums = Graphs.core_number(g_undir)
     max_core = maximum(core_nums)
 
-    node_sizes = [3.5 + 5.5 * log(1 + degree(g_undir, v))
-                  for v in 1:n]
-    node_colors = [core_nums[v] / max(max_core, 1)
-                   for v in 1:n]
+    # Sort species by k-core shell, then by degree within shell
+    deg = [degree(g_undir, v) for v in 1:n]
+    order = sortperm(collect(zip(core_nums, deg)))
 
-    bc = betweenness_centrality(g_undir)
-    top5 = sortperm(bc, rev=true)[1:min(5, n)]
-    node_stroke = [v in top5 ? colorant"#FF0000" :
-        colorant"#FFFFFF00" for v in 1:n]
-    node_sw = [v in top5 ? 2.0 : 0.0 for v in 1:n]
+    # Build adjacency matrix in sorted order
+    adj = zeros(Float64, n, n)
+    for e in edges(fw.graph)
+        s, d = src(e), dst(e)
+        if s != d
+            adj[s, d] = 1.0
+            adj[d, s] = 1.0
+        end
+    end
+    adj_sorted = adj[order, order]
 
-    graphplot!(ax, g_undir;
-        layout = Stress(),
-        node_size = node_sizes,
-        node_color = node_colors,
-        node_attr = (colormap = :viridis,
-                     colorrange = (0, 1)),
-        node_strokecolor = node_stroke,
-        node_strokewidth = node_sw,
-        edge_color = (colorant"#CCCCCC", 0.12),
-        edge_width = 0.3)
+    # Plot as heatmap
+    ax = Axis(fig7[1, i];
+        title = "($('a' + i - 1)) $(fw.site_name)\n" *
+                "($(nv(fw.graph)) guilds, $(ne(fw.graph)) links)",
+        titlesize = 20,
+        xlabel = "Species (sorted by k-core)",
+        ylabel = "Species (sorted by k-core)",
+        aspect = 1,
+        yreversed = true,
+    )
+
+    heatmap!(ax, 1:n, 1:n, adj_sorted;
+        colormap = [:white, colorant"#1B2A4A"],
+        colorrange = (0, 1))
+
+    # Annotate k-core shell boundaries
+    sorted_cores = core_nums[order]
+    prev = sorted_cores[1]
+    for j in 2:n
+        if sorted_cores[j] != prev
+            # Draw boundary line
+            hlines!(ax, [j - 0.5]; color = (colorant"#E69F00", 0.4),
+                linewidth = 0.5)
+            vlines!(ax, [j - 0.5]; color = (colorant"#E69F00", 0.4),
+                linewidth = 0.5)
+            prev = sorted_cores[j]
+        end
+    end
+
+    # Label the inner core block
+    core_start = findfirst(==(max_core), sorted_cores)
+    if core_start !== nothing
+        n_core = count(==(max_core), sorted_cores)
+        text!(ax, core_start + n_core / 2, 10.0;
+            text = "k=$(max_core)\ncore",
+            fontsize = 12, color = colorant"#E69F00",
+            align = (:center, :top))
+    end
 end
 
-Colorbar(fig7[1, 4]; colormap = :viridis,
-    label = "K-core Shell\n(normalized)",
-    limits = (0, 1), width = 20)
+# Shared colorbar
+Colorbar(fig7[1, 4];
+    colormap = [:white, colorant"#1B2A4A"],
+    label = "Trophic\nInteraction",
+    limits = (0, 1), width = 20,
+    ticks = ([0, 1], ["absent", "present"]))
 
 save_fig(fig7, "fig07_foodweb_diagrams")
 

@@ -969,34 +969,35 @@ def add_results_section(doc):
     doc.add_heading("6.5 Food Web Topology", level=2)
 
     doc.add_paragraph(
-        "The network diagrams (Figure 7) visualise the 265-guild "
-        "food webs using stress-minimisation layout, with nodes "
-        "coloured by k-core shell (viridis: dark purple = "
-        "peripheral, yellow = innermost core) and sized by "
-        "log-degree. The dense yellow cores at the centre of "
-        "each web confirm the k-core concentration finding: "
-        "these are the species upon which the entire trophic "
-        "structure depends."
+        "The adjacency matrix heatmaps (Figure 7) provide the "
+        "most revealing visualisation of food web architecture. "
+        "Species are sorted by k-core shell number (periphery "
+        "at top-left, innermost core at bottom-right), with "
+        "amber grid lines marking shell boundaries. Each dark "
+        "pixel represents a trophic interaction."
     )
 
     doc.add_paragraph(
-        "Red-ringed nodes highlight the top-5 betweenness "
-        "centrality species in each web \u2014 the structural "
-        "bridges whose removal causes the most rapid "
-        "fragmentation. Notably, these high-betweenness species "
-        "are not always in the innermost k-core shell; some "
-        "occupy intermediate positions, acting as critical "
-        "connectors between the dense core and the peripheral "
-        "specialists. Jamaica, with 4,105 links (8\u20139% more "
-        "than Cayman's 3,766), shows the most complex topology "
-        "and the tightest core clustering."
+        "The dominant feature across all three food webs is the "
+        "dense block in the lower-right corner \u2014 this is the "
+        "innermost k-core, containing 44\u201349% of all species. "
+        "Within this block, nearly every species interacts with "
+        "every other, creating the tightly-coupled unit that "
+        "drives cascade vulnerability. The upper-left region "
+        "(peripheral species) is markedly sparser, with "
+        "interactions concentrated in narrow bands connecting "
+        "peripherals to the core. Jamaica's matrix (panel c) "
+        "shows the densest overall structure (4,105 links vs. "
+        "Cayman's 3,766), consistent with its higher connectance "
+        "and deeper k-core."
     )
 
     add_figure(doc, "fig07_foodweb_diagrams.png",
-               "Figure 7. Food web network diagrams. Node colour "
-               "encodes k-core shell (viridis); node size encodes "
-               "log-degree. Red-ringed nodes: top-5 betweenness "
-               "centrality species.")
+               "Figure 7. Adjacency matrix heatmaps of three "
+               "Caribbean food webs, sorted by k-core shell. The "
+               "dense lower-right block is the innermost core "
+               "(44\u201349% of species). Amber lines mark k-core "
+               "shell boundaries.")
 
     # 6.6 Regional Connectivity
     doc.add_heading(
