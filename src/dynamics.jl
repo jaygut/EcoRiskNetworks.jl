@@ -270,8 +270,21 @@ end
         n_timeseries=200, rng=nothing)
 
 Sweep a parameter and compute both spectral stability and early
-warning signals (EWS) at each value. Uses Euler-Maruyama on an
-Ornstein-Uhlenbeck process near equilibrium.
+warning signals (EWS) at each value. Uses Euler-Maruyama on the
+full N-dimensional multivariate Ornstein-Uhlenbeck process:
+
+    dX = J · X dt + σ · dW
+
+where J is the community Jacobian at equilibrium, X is the
+deviation from equilibrium, and W is N-dimensional Brownian
+motion. EWS (variance, lag-1 autocorrelation) are computed on
+the total community biomass signal X_total(t) = Σᵢ xᵢ(t).
+
+This captures the multivariate structure of the community
+response: compensatory dynamics between species can mask
+instability from scalar EWS, which is the mechanism behind
+the "silent catastrophe" — eigenvalue crossing zero while
+aggregate EWS remain flat.
 
 Returns a DataFrame with: `parameter`, `dominant_eigenvalue_real`,
 `ews_variance`, `ews_autocorrelation`, `is_stable`.
@@ -302,31 +315,50 @@ function silent_catastrophe_sweep(
         )
         xstar = result.equilibrium
 
+        # Full Jacobian at equilibrium
         J_mat = diagm(xstar) * Matrix(A_mod)
         evals = eigvals(J_mat)
         dom = maximum(real, evals)
         stable = dom < 0
 
-        # Simulate scalar OU process driven by dominant eigenvalue
-        # dx = λ*x*dt + σ*dW, where λ = dominant eigenvalue
-        dt = 0.1
-        ts = zeros(n_timeseries)
-        x = 0.0
-        for t in 1:n_timeseries
-            x += dom * x * dt +
-                noise_amplitude * sqrt(dt) * randn(_rng)
-            ts[t] = x
+        # Identify surviving species for simulation
+        surviving = result.surviving
+        n_surv = length(surviving)
+
+        if n_surv == 0
+            push!(rows_param, Float64(p))
+            push!(rows_dom, dom)
+            push!(rows_var, 0.0)
+            push!(rows_ac, 0.0)
+            push!(rows_stable, stable)
+            continue
         end
 
-        # Compute EWS on the timeseries
-        ts_var = var(ts)
+        # Subsetted Jacobian for surviving species
+        J_sub = J_mat[surviving, surviving]
+
+        # N-dimensional multivariate OU: dX = J·X dt + σ·dW
+        dt = 0.1
+        X = zeros(n_surv)
+        ts_total = zeros(n_timeseries)  # total biomass signal
+
+        for t in 1:n_timeseries
+            dW = sqrt(dt) .* randn(_rng, n_surv)
+            X .+= J_sub * X .* dt .+
+                noise_amplitude .* dW
+            ts_total[t] = sum(X)
+        end
+
+        # Compute EWS on total community biomass signal
+        ts_var = var(ts_total)
         # Lag-1 autocorrelation
-        if length(ts) > 1
-            x1 = ts[1:end-1]
-            x2 = ts[2:end]
-            μ = mean(ts)
-            v = var(ts)
-            ac = v > 0 ? mean((x1 .- μ) .* (x2 .- μ)) / v : 0.0
+        if n_timeseries > 1
+            x1 = ts_total[1:end-1]
+            x2 = ts_total[2:end]
+            μ = mean(ts_total)
+            v = var(ts_total)
+            ac = v > 0 ?
+                mean((x1 .- μ) .* (x2 .- μ)) / v : 0.0
         else
             ac = 0.0
         end
@@ -351,8 +383,15 @@ end
     spectral_sensitivity(fw, A, r, removal_sequence;
         n_samples=100, perturbation=0.1, rng=nothing)
 
-Monte Carlo sensitivity: perturb interaction coefficients with
-Gaussian noise and run spectral trajectories.
+Thermodynamic Monte Carlo sensitivity: perturb attack rates while
+preserving conversion efficiency ratios (A[j,i]/|A[i,j]| = e).
+
+For each predation pair (i,j) where A[i,j] < 0 (prey loss) and
+A[j,i] > 0 (predator gain), the conversion efficiency e = A[j,i]/|A[i,j]|
+is preserved by applying the same multiplicative noise to both
+coefficients. Diagonal (self-regulation) terms are perturbed
+independently. This enforces thermodynamic consistency: energy
+conversion bounds cannot be violated by the perturbation.
 
 Returns a DataFrame with: `step`, `eigenvalue_mean`,
 `eigenvalue_std`, `eigenvalue_q05`, `eigenvalue_q95`.
@@ -369,6 +408,19 @@ function spectral_sensitivity(
     _rng = rng === nothing ? MersenneTwister(42) : rng
     n = nspecies(fw)
 
+    # Identify predation pairs: (i,j) where A[i,j]<0 and A[j,i]>0
+    pairs = Tuple{Int,Int}[]
+    paired = Set{Tuple{Int,Int}}()
+    for i in 1:n, j in 1:n
+        i == j && continue
+        if A[i, j] < 0 && A[j, i] > 0 &&
+           !((i, j) in paired) && !((j, i) in paired)
+            push!(pairs, (i, j))
+            push!(paired, (i, j))
+            push!(paired, (j, i))
+        end
+    end
+
     # Run nominal trajectory
     nominal = spectral_trajectory(
         fw, A, r, removal_sequence;
@@ -380,13 +432,25 @@ function spectral_sensitivity(
     all_eig = zeros(n_samples, n_steps)
 
     for s in 1:n_samples
-        # Perturb A
-        noise = perturbation .* randn(_rng, n, n)
-        A_pert = Float64.(A) .* (1.0 .+ noise)
-        # Keep diagonal sign
+        A_pert = Float64.(copy(A))
+
+        # Paired perturbation: same noise factor for both
+        # A[i,j] and A[j,i] in each predation pair
+        for (i, j) in pairs
+            noise_factor = 1.0 + perturbation * randn(_rng)
+            noise_factor = max(noise_factor, 0.1)  # prevent sign flip
+            A_pert[i, j] = A[i, j] * noise_factor  # prey loss
+            A_pert[j, i] = A[j, i] * noise_factor  # pred gain
+        end
+
+        # Diagonal: perturb independently
         for i in 1:n
-            if A[i, i] < 0
-                A_pert[i, i] = min(A_pert[i, i], -1e-6)
+            if A[i, i] != 0
+                noise_factor = 1.0 + perturbation * randn(_rng)
+                A_pert[i, i] = A[i, i] * noise_factor
+                if A[i, i] < 0
+                    A_pert[i, i] = min(A_pert[i, i], -1e-6)
+                end
             end
         end
 

@@ -44,7 +44,7 @@ end
 
 """
     fragility_index(all_metrics::Vector{Dict{String,Float64}};
-                    weights=nothing)
+                    weights=nothing, min_sites=5)
 
 Multi-site fragility index with z-scoring across sites.
 Each metric is standardized to mean=0, std=1 across sites before
@@ -52,11 +52,17 @@ computing the weighted sum. This ensures metrics on different scales
 (e.g., connectance ∈ [0,1] vs algebraic_connectivity ∈ [0,n])
 are comparable.
 
+When the number of sites is below `min_sites` (default 5), z-scoring
+is unreliable (unstable variance estimates). In this case, falls back
+to rank-percentile normalization: each metric is replaced by its
+quantile rank ∈ [0,1] across sites, then weighted.
+
 Returns a vector of fragility scores, one per site.
 """
 function fragility_index(
     all_metrics::Vector{Dict{String,Float64}};
-    weights::Union{Nothing,Dict{String,Float64}} = nothing
+    weights::Union{Nothing,Dict{String,Float64}} = nothing,
+    min_sites::Int = 5
 )
     default_weights = Dict(
         "connectance" => -1.0,
@@ -79,30 +85,44 @@ function fragility_index(
 
     isempty(metric_keys) && return zeros(n_sites)
 
-    # Compute mean and std for each metric across sites
-    μ = Dict{String,Float64}()
-    σ = Dict{String,Float64}()
-    for k in metric_keys
-        vals = Float64[get(m, k, 0.0) for m in all_metrics]
-        μ[k] = mean(vals)
-        σ[k] = std(vals)
-    end
-
-    # Z-score and weight
-    scores = zeros(n_sites)
-    for (i, m) in enumerate(all_metrics)
-        s = 0.0
-        n_used = 0
+    if n_sites >= min_sites
+        # Z-score normalization (sufficient sample size)
+        μ = Dict{String,Float64}()
+        σ = Dict{String,Float64}()
         for k in metric_keys
-            v = get(m, k, 0.0)
-            z = σ[k] > 0 ? (v - μ[k]) / σ[k] : 0.0
-            s += w[k] * z
-            n_used += 1
+            vals = Float64[get(m, k, 0.0) for m in all_metrics]
+            μ[k] = mean(vals)
+            σ[k] = std(vals)
         end
-        scores[i] = n_used > 0 ? s / n_used : 0.0
-    end
 
-    return scores
+        scores = zeros(n_sites)
+        for (i, m) in enumerate(all_metrics)
+            s = 0.0
+            n_used = 0
+            for k in metric_keys
+                v = get(m, k, 0.0)
+                z = σ[k] > 0 ? (v - μ[k]) / σ[k] : 0.0
+                s += w[k] * z
+                n_used += 1
+            end
+            scores[i] = n_used > 0 ? s / n_used : 0.0
+        end
+        return scores
+    else
+        # Rank-percentile fallback for small N
+        # Each metric → quantile rank in [0,1] (with tie averaging),
+        # then weighted. Uses _rank_normalize from connectivity.jl.
+        scores = zeros(n_sites)
+        for k in metric_keys
+            vals = Float64[get(m, k, 0.0) for m in all_metrics]
+            percentiles = _rank_normalize(vals)
+            for i in 1:n_sites
+                scores[i] += w[k] * percentiles[i]
+            end
+        end
+        n_k = length(metric_keys)
+        return n_k > 0 ? scores ./ n_k : scores
+    end
 end
 
 """

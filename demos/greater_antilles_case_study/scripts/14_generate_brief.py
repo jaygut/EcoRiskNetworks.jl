@@ -601,20 +601,26 @@ def add_framework_section(doc):
         "directional dispersal that determines which reefs serve "
         "as population sources, which depend on upstream "
         "recruitment (sinks), and which act as critical relay "
-        "points (stepping stones). We classify each reef unit "
-        "using quantile-based thresholds on three metrics: source "
-        "strength, sink dependence, and stepping-stone value "
-        "(weighted betweenness centrality on the "
-        "\u2013log(p)-transformed dispersal matrix)."
+        "points (stepping stones). All connectivity metrics use "
+        "rank-based normalization (quantile ranks with fractional "
+        "tie-averaging), which avoids outlier squashing from "
+        "heavy-tailed dispersal kernels common in marine systems "
+        "(Cowen et al. 2006; Treml et al. 2008). We classify each "
+        "reef unit using quantile-based thresholds on three "
+        "rank-normalized metrics: source strength, sink dependence, "
+        "and stepping-stone value (weighted betweenness centrality "
+        "on the \u2013log(p)-transformed dispersal matrix)."
     )
 
     doc.add_heading(
         "4.3 Scale III: Cross-Scale Synthesis", level=2
     )
     doc.add_paragraph(
-        "The synthesis combines local fragility (z-scored weighted "
-        "composite of structural metrics) with regional centrality "
-        "to classify each site into a 2\u00d72 risk matrix:"
+        "The synthesis combines local fragility (rank-normalized "
+        "weighted composite of structural metrics, with automatic "
+        "fallback from z-scoring to rank-percentiles when N < 5 "
+        "sites) with regional centrality to classify each site "
+        "into a 2\u00d72 risk matrix:"
     )
 
     categories = [
@@ -729,7 +735,14 @@ def add_methods_section(doc):
         "per Stouffer & Bascompte 2011), R\u2085\u2080 (\u22121), "
         "and algebraic connectivity (\u22121). Negative weights "
         "mean that higher values of these metrics indicate greater "
-        "robustness."
+        "robustness. When fewer than 5 sites are available "
+        "(as in this case study with N=3), z-scoring is "
+        "statistically unreliable due to unstable variance "
+        "estimates. The framework automatically falls back to "
+        "rank-percentile normalization, where each metric is "
+        "replaced by its quantile rank across sites before "
+        "weighting. This ensures robust comparison even with "
+        "small sample sizes."
     )
 
     doc.add_page_break()
@@ -1234,9 +1247,16 @@ def add_dynamics_section(doc):
         "fishing pressure from 0 to 2.0 while simultaneously "
         "computing the dominant eigenvalue (left axis, blue solid "
         "line) and simulating stochastic time series near "
-        "equilibrium via Ornstein-Uhlenbeck process to extract "
-        "early warning signals \u2014 variance and lag-1 "
-        "autocorrelation (right axis, orange dashed)."
+        "equilibrium via the full N-dimensional multivariate "
+        "Ornstein-Uhlenbeck process (dX = J\u00b7X dt + "
+        "\u03c3\u00b7dW, where J is the community Jacobian and "
+        "X is the vector of biomass deviations from equilibrium) "
+        "to extract early warning signals \u2014 variance and "
+        "lag-1 autocorrelation of total community biomass "
+        "(right axis, orange dashed). This multivariate "
+        "formulation captures the critical phenomenon whereby "
+        "compensatory dynamics between species can mask instability "
+        "in aggregate measures."
     )
 
     doc.add_paragraph(
@@ -1244,13 +1264,17 @@ def add_dynamics_section(doc):
         "instability) throughout much of the parameter sweep, "
         "with fluctuations reflecting the complex landscape of "
         "Lotka-Volterra equilibria as species are progressively "
-        "stressed. The critical observation is what happens to "
-        "the EWS: the variance signal shows occasional spikes but "
+        "stressed. Crucially, EWS are computed on total community "
+        "biomass from the full N-dimensional multivariate "
+        "Ornstein-Uhlenbeck simulation (dX = J\u00b7X dt + "
+        "\u03c3\u00b7dW), capturing compensatory dynamics between "
+        "species that mask instability from aggregate signals. "
+        "The variance signal shows occasional spikes but "
         "no sustained trend that would reliably indicate "
-        "approaching collapse. The autocorrelation "
-        "(0.91\u20130.99 throughout) is chronically elevated but "
-        "nearly constant \u2014 it fails to distinguish 'far "
-        "from collapse' from 'at the edge of collapse.'"
+        "approaching collapse. The autocorrelation is chronically "
+        "elevated but nearly constant \u2014 it fails to "
+        "distinguish 'far from collapse' from 'at the edge of "
+        "collapse.'"
     )
 
     doc.add_paragraph(
@@ -1301,17 +1325,22 @@ def add_dynamics_section(doc):
     )
 
     doc.add_paragraph(
-        "The Monte Carlo sensitivity analysis (Figure 11b) "
-        "perturbs interaction coefficients by \u00b110% across "
-        "100 random samples, generating a 90% confidence "
-        "interval around the spectral trajectory. The shaded "
-        "bands reveal how parametric uncertainty propagates "
-        "through the stability assessment. All three sites show "
-        "relatively tight confidence intervals during the early "
-        "removal steps (indicating robust stability estimates), "
-        "but the bands widen dramatically near the collapse "
-        "threshold \u2014 precisely where precision matters most "
-        "for risk management."
+        "The Monte Carlo sensitivity analysis (Figure 11b) uses "
+        "thermodynamically consistent perturbation: for each "
+        "predation pair, attack rates are perturbed by \u00b110% "
+        "using a shared noise factor that preserves the "
+        "conversion efficiency ratio (A\u2c7c\u1d62/|A\u1d62\u2c7c| "
+        "= e \u2248 0.45), ensuring that energy balance constraints "
+        "are never violated by the Monte Carlo sampling. Across "
+        "100 samples, this generates a 90% confidence interval "
+        "around the spectral trajectory. The shaded bands reveal "
+        "how parametric uncertainty propagates through the "
+        "stability assessment. All three sites show relatively "
+        "tight confidence intervals during the early removal "
+        "steps (indicating robust stability estimates), but the "
+        "bands widen dramatically near the collapse threshold "
+        "\u2014 precisely where precision matters most for risk "
+        "management."
     )
 
     add_figure(doc, "fig11_reactivity_sensitivity.png",

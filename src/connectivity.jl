@@ -1,78 +1,113 @@
 """
 Regional connectivity metrics — source/sink/stepping-stone analysis.
+
+Normalization: rank-based (quantile rank within network) to avoid
+outlier squashing from heavy-tailed dispersal kernels
+(Cowen et al. 2006; Treml et al. 2008).
 """
 
 """
-    source_strength(cn::ConnectivityNetwork, node::Int)
+    _rank_normalize(values)
 
-Normalized outgoing weight for a node (larval export strength).
+Convert raw values to quantile ranks in [0, 1].
+Handles ties by averaging ranks (fractional ranking).
 """
-function source_strength(cn::ConnectivityNetwork, node::Int)
-    total_out = sum(cn.weights[node, :]) - cn.weights[node, node]
-    max_out = maximum(
-        sum(cn.weights[i, :]) - cn.weights[i, i]
-        for i in 1:nunits(cn)
-    )
-    max_out == 0 && return 0.0
-    return total_out / max_out
+function _rank_normalize(values::AbstractVector{<:Real})
+    n = length(values)
+    n <= 1 && return zeros(n)
+
+    # Assign ranks via sorting, averaging tied ranks
+    order = sortperm(values)
+    ranks = zeros(n)
+    i = 1
+    while i <= n
+        j = i
+        while j < n && values[order[j+1]] == values[order[i]]
+            j += 1
+        end
+        avg_rank = (i + j) / 2.0
+        for k in i:j
+            ranks[order[k]] = avg_rank
+        end
+        i = j + 1
+    end
+
+    # Normalize to [0, 1]
+    min_r, max_r = extrema(ranks)
+    if min_r == max_r
+        return zeros(n)  # all tied → all zero
+    end
+    return (ranks .- min_r) ./ (max_r - min_r)
 end
 
 """
     source_strength(cn::ConnectivityNetwork)
 
-Source strength for all nodes.
+Rank-normalized outgoing weight for all nodes (larval export).
+Uses quantile rank across the network to avoid outlier squashing.
 """
 function source_strength(cn::ConnectivityNetwork)
-    return [source_strength(cn, i) for i in 1:nunits(cn)]
+    n = nunits(cn)
+    raw = Float64[
+        sum(cn.weights[i, :]) - cn.weights[i, i] for i in 1:n
+    ]
+    return _rank_normalize(raw)
 end
 
 """
-    sink_dependence(cn::ConnectivityNetwork, node::Int)
+    source_strength(cn::ConnectivityNetwork, node::Int)
 
-Normalized incoming weight for a node (larval import dependence).
+Rank-normalized source strength for a single node.
 """
-function sink_dependence(cn::ConnectivityNetwork, node::Int)
-    total_in = sum(cn.weights[:, node]) - cn.weights[node, node]
-    max_in = maximum(
-        sum(cn.weights[:, i]) - cn.weights[i, i]
-        for i in 1:nunits(cn)
-    )
-    max_in == 0 && return 0.0
-    return total_in / max_in
+function source_strength(cn::ConnectivityNetwork, node::Int)
+    return source_strength(cn)[node]
 end
 
 """
     sink_dependence(cn::ConnectivityNetwork)
 
-Sink dependence for all nodes.
+Rank-normalized incoming weight for all nodes (larval import).
+Uses quantile rank across the network.
 """
 function sink_dependence(cn::ConnectivityNetwork)
-    return [sink_dependence(cn, i) for i in 1:nunits(cn)]
+    n = nunits(cn)
+    raw = Float64[
+        sum(cn.weights[:, i]) - cn.weights[i, i] for i in 1:n
+    ]
+    return _rank_normalize(raw)
 end
 
 """
-    stepping_stone_value(cn::ConnectivityNetwork, node::Int)
+    sink_dependence(cn::ConnectivityNetwork, node::Int)
 
-Betweenness centrality on the weighted graph (using -log(p) distance transform).
+Rank-normalized sink dependence for a single node.
 """
-function stepping_stone_value(cn::ConnectivityNetwork, node::Int)
-    bc = _weighted_betweenness(cn)
-    return bc[node]
+function sink_dependence(cn::ConnectivityNetwork, node::Int)
+    return sink_dependence(cn)[node]
 end
 
 """
     stepping_stone_value(cn::ConnectivityNetwork)
 
-Stepping stone value (weighted betweenness centrality) for all nodes.
+Rank-normalized betweenness centrality on the weighted graph
+(using -log(p) distance transform). Uses quantile rank.
 """
 function stepping_stone_value(cn::ConnectivityNetwork)
-    return _weighted_betweenness(cn)
+    bc = _weighted_betweenness_raw(cn)
+    return _rank_normalize(bc)
 end
 
-function _weighted_betweenness(cn::ConnectivityNetwork)
+"""
+    stepping_stone_value(cn::ConnectivityNetwork, node::Int)
+
+Rank-normalized stepping stone value for a single node.
+"""
+function stepping_stone_value(cn::ConnectivityNetwork, node::Int)
+    return stepping_stone_value(cn)[node]
+end
+
+function _weighted_betweenness_raw(cn::ConnectivityNetwork)
     n = nunits(cn)
-    # Convert weights to distances: d = -log(p)
-    # Only for edges with positive weight
     dist_matrix = fill(Inf, n, n)
     for i in 1:n
         for j in 1:n
@@ -83,16 +118,12 @@ function _weighted_betweenness(cn::ConnectivityNetwork)
         dist_matrix[i, i] = 0.0
     end
 
-    # Use Graphs.jl betweenness on the directed graph with distance weights
     bc = Graphs.betweenness_centrality(
         cn.graph,
         vertices(cn.graph),
         dist_matrix
     )
-    # Normalize
-    max_bc = maximum(bc)
-    max_bc == 0 && return bc
-    return bc ./ max_bc
+    return bc
 end
 
 """

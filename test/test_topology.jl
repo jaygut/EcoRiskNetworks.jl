@@ -60,4 +60,33 @@
         @test mod.modularity isa Float64
         @test length(mod.partition) == 5
     end
+
+    @testset "trophic_level" begin
+        # Chain: 1→2→3→4→5 (prey→predator)
+        tl = trophic_level(fw_chain)
+        @test length(tl) == 5
+        # Species 1 is basal (no prey) → TL = 1
+        @test tl[1] ≈ 1.0
+        # Species 2 eats species 1 → TL = 2
+        @test tl[2] ≈ 2.0
+        # Species 5 is top predator → TL = 5
+        @test tl[5] ≈ 5.0
+        # Trophic levels should be monotonically increasing
+        @test issorted(tl)
+
+        # Empty food web
+        fw_empty = FoodWeb(zeros(Int, 0, 0), String[])
+        @test trophic_level(fw_empty) == Float64[]
+    end
+
+    @testset "trophic_pagerank" begin
+        pr = trophic_pagerank(fw_chain)
+        @test length(pr) == 5
+        @test all(p -> p > 0, pr)
+        @test sum(pr) ≈ 1.0 atol=1e-6
+
+        # Empty food web
+        fw_empty = FoodWeb(zeros(Int, 0, 0), String[])
+        @test trophic_pagerank(fw_empty) == Float64[]
+    end
 end

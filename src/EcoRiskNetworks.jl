@@ -40,6 +40,7 @@ export verify_checksum, write_provenance
 # Exports — Topology
 export connectance, modularity_score, algebraic_connectivity
 export kcore_decomposition, degree_summary, betweenness_summary
+export trophic_level, trophic_pagerank
 
 # Exports — Robustness
 export sequential_removal, robustness_curve, collapse_threshold

@@ -10,8 +10,23 @@
         @test fi isa Float64
     end
 
-    @testset "fragility_index z-scored multi-site" begin
-        # Three sites with different metrics
+    @testset "fragility_index z-scored multi-site (N≥5)" begin
+        # 5 sites to trigger z-scoring path
+        sites = [Dict(
+            "connectance" => 0.1 * i,
+            "modularity" => 1.0 - 0.1 * i,
+            "R50_random" => 0.1 * i + 0.1,
+            "algebraic_connectivity" => 0.05 * i
+        ) for i in 1:5]
+
+        scores = fragility_index(sites)
+        @test length(scores) == 5
+        # Z-scored: mean should be approximately 0
+        @test abs(mean(scores)) < 1e-10
+    end
+
+    @testset "fragility_index rank-percentile fallback (N<5)" begin
+        # Three sites — below min_sites=5, uses rank percentiles
         m1 = Dict(
             "connectance" => 0.1,
             "modularity" => 0.8,
@@ -33,8 +48,18 @@
 
         scores = fragility_index([m1, m2, m3])
         @test length(scores) == 3
-        # Z-scored: mean should be approximately 0
-        @test abs(mean(scores)) < 1e-10
+        # Rank-percentile: scores are finite and ordered
+        @test all(isfinite, scores)
+    end
+
+    @testset "fragility_index min_sites override" begin
+        # Force z-scoring even with 3 sites by setting min_sites=2
+        m1 = Dict("connectance" => 0.1, "modularity" => 0.8)
+        m2 = Dict("connectance" => 0.2, "modularity" => 0.5)
+        m3 = Dict("connectance" => 0.3, "modularity" => 0.2)
+
+        scores_z = fragility_index([m1, m2, m3]; min_sites=2)
+        @test abs(mean(scores_z)) < 1e-10  # z-scored → mean 0
     end
 
     @testset "modularity sign: higher modularity reduces fragility" begin

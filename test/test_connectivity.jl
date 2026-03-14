@@ -4,18 +4,25 @@
     W = [0.0 0.8 0.2; 0.0 0.0 0.5; 0.0 0.0 0.0]
     cn = ConnectivityNetwork(W, ["u1", "u2", "u3"])
 
-    @testset "source_strength" begin
+    @testset "source_strength (rank-normalized)" begin
         ss = source_strength(cn)
-        # Node 1 has highest outgoing weight (0.8 + 0.2 = 1.0)
-        @test ss[1] == 1.0  # max source
-        @test ss[3] == 0.0  # no outgoing edges
+        @test length(ss) == 3
+        # Rank-normalized: values in [0,1]
+        @test all(0.0 .<= ss .<= 1.0)
+        # Node 1 has highest outgoing (1.0) → rank 1.0
+        @test ss[1] == 1.0
+        # Node 3 has no outgoing → rank 0.0
+        @test ss[3] == 0.0
     end
 
-    @testset "sink_dependence" begin
+    @testset "sink_dependence (rank-normalized)" begin
         sd = sink_dependence(cn)
-        # Node 3 has highest incoming (0.2 + 0.5 = 0.7)
-        @test sd[1] == 0.0  # no incoming edges
-        @test sd[2] > sd[3]  # u2 gets 0.8, u3 gets 0.7
+        @test length(sd) == 3
+        @test all(0.0 .<= sd .<= 1.0)
+        # Node 1 has no incoming → rank 0.0
+        @test sd[1] == 0.0
+        # Node 2 gets 0.8, Node 3 gets 0.7 → Node 2 rank higher
+        @test sd[2] > sd[3]
     end
 
     @testset "stepping_stone_value" begin

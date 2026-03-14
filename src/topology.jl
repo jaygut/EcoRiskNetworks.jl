@@ -112,3 +112,55 @@ function betweenness_summary(fw::FoodWeb)
         std = std(bc; corrected=false)
     )
 end
+
+"""
+    trophic_level(fw::FoodWeb; max_iter=100)
+
+Prey-averaged trophic level (Levine 1980; Williams & Martinez 2004).
+
+Basal species (no prey) have TL = 1. Consumers have
+TL = 1 + mean(TL of prey). Uses iterative computation
+to handle cycles in omnivory.
+
+Returns a vector of trophic levels, one per species.
+"""
+function trophic_level(fw::FoodWeb; max_iter::Int = 100)
+    n = nspecies(fw)
+    n == 0 && return Float64[]
+
+    g = fw.graph
+    # Edges go prey → predator, so inneighbors(g, v) = prey of v
+    tl = ones(n)
+
+    for _ in 1:max_iter
+        tl_new = ones(n)
+        for v in 1:n
+            prey = Graphs.inneighbors(g, v)
+            if !isempty(prey)
+                tl_new[v] = 1.0 + mean(tl[p] for p in prey)
+            end
+        end
+        if maximum(abs.(tl_new .- tl)) < 1e-10
+            return tl_new
+        end
+        tl = tl_new
+    end
+    return tl
+end
+
+"""
+    trophic_pagerank(fw::FoodWeb; damping=0.85)
+
+PageRank on the directed food web graph (Allesina & Pascual 2009).
+
+Models asymmetric energy diffusion through the trophic network.
+Higher scores indicate species with more/stronger incoming
+trophic connections (more important prey items or apex consumers).
+
+Returns a vector of PageRank scores, one per species.
+"""
+function trophic_pagerank(fw::FoodWeb; damping::Float64 = 0.85)
+    n = nspecies(fw)
+    n == 0 && return Float64[]
+    return Graphs.pagerank(fw.graph, damping)
+end

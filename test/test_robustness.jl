@@ -48,4 +48,46 @@
         result = sequential_removal(fw_empty, RandomRemoval())
         @test nrow(result) == 0
     end
+
+    @testset "cascade_extinction metric" begin
+        # 4-species chain: 1→2→3→4 (prey→predator)
+        adj = zeros(Int, 4, 4)
+        adj[1,2] = 1; adj[2,3] = 1; adj[3,4] = 1
+        fw = FoodWeb(adj, ["basal", "herb", "pred1", "top"])
+
+        # Remove basal with cascade metric — should cause cascades
+        result_cascade = sequential_removal(
+            fw, EcologicalRemoval([1]);
+            metric=:cascade_extinction
+        )
+        @test result_cascade isa DataFrame
+        # After removing basal, consumers lose all prey → extinct
+        # metric_value at step 1 should be < 1.0 (some species extinct)
+        @test result_cascade.metric_value[2] < 1.0
+
+        # Compare: largest_component metric on same removal
+        result_lc = sequential_removal(
+            fw, EcologicalRemoval([1]);
+            metric=:largest_component
+        )
+        @test result_lc isa DataFrame
+    end
+
+    @testset "robustness_curve with cascade metric" begin
+        adj = zeros(Int, 5, 5)
+        for i in 1:4
+            adj[i, i+1] = 1
+        end
+        fw = FoodWeb(adj, ["s$i" for i in 1:5])
+
+        curves = robustness_curve(
+            fw,
+            [RandomRemoval(), DegreeTargeted()];
+            nrandom=5,
+            rng=MersenneTwister(42),
+            metric=:cascade_extinction
+        )
+        @test haskey(curves, "random")
+        @test haskey(curves, "degree")
+    end
 end
