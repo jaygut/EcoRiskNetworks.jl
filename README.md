@@ -12,10 +12,10 @@ EcoRiskNetworks.jl provides tools for analyzing ecological networks at three sca
 
 Additionally, the package includes **dynamic simulation** capabilities:
 - Bifurcation sweeps (fold bifurcation, hysteresis detection)
-- Cascade extinction analysis
+- Cascade extinction analysis (with `:cascade_extinction` metric for robustness curves)
 - Reactivity (transient amplification) assessment
-- Silent catastrophe detection (eigenvalue vs early warning signals)
-- Monte Carlo sensitivity envelopes for spectral trajectories
+- Silent catastrophe detection (multivariate Ornstein-Uhlenbeck EWS, N-dimensional)
+- Thermodynamic Monte Carlo sensitivity (preserves conversion efficiency constraints)
 
 ## Installation
 
@@ -36,8 +36,10 @@ fw = load_foodweb_from_dryad("guild_table.xlsx", "adjacency.dat"; site_name="Exa
 connectance(fw)
 modularity_score(fw)
 kcore_decomposition(fw)
+trophic_level(fw)
+trophic_pagerank(fw)
 
-# Robustness analysis
+# Robustness analysis (supports :cascade_extinction metric)
 curves = robustness_curve(fw, [RandomRemoval(), DegreeTargeted(), BetweennessTargeted()])
 
 # Literature-grounded LV parameterization
@@ -48,11 +50,11 @@ modifier = fishing_pressure_modifier(top_predator_indices)
 bif = bifurcation_sweep(fw, A, r, 0.0:0.1:2.0; parameter_func=modifier)
 cascades = cascade_extinction(fw, A, r, removal_targets)
 
-# Regional connectivity
+# Regional connectivity (rank-based normalization)
 cn = load_connectivity_from_tnc("reef_connectivity.zip")
 roles = connectivity_role(cn)
 
-# Cross-scale synthesis
+# Cross-scale synthesis (min-sites guard, rank-percentile fallback when N<5)
 results = synthesis_table([fw], cn, site_to_unit_mapping)
 ```
 

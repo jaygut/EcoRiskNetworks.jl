@@ -17,8 +17,8 @@ The package includes simulation tools for exploring nonlinear ecological dynamic
 - **Bifurcation sweeps** — track equilibria and stability through parameter changes (e.g., fishing pressure)
 - **Cascade extinctions** — simulate secondary extinctions triggered by species removal
 - **Reactivity analysis** — detect transient amplification in stable systems
-- **Silent catastrophe detection** — compare spectral stability with early warning signals
-- **Monte Carlo sensitivity** — confidence intervals for spectral trajectories under parameter uncertainty
+- **Silent catastrophe detection** — multivariate Ornstein-Uhlenbeck EWS (N-dimensional, not scalar)
+- **Thermodynamic Monte Carlo sensitivity** — confidence intervals for spectral trajectories, preserving conversion efficiency constraints
 
 ## Installation
 
@@ -33,9 +33,9 @@ Pkg.add(url="https://github.com/jaygut/EcoRiskNetworks.jl")
 |--------|-------------|
 | `types.jl` | Core types: FoodWeb, ConnectivityNetwork, SynthesisResult, CommunityJacobian |
 | `io.jl` | Data loading (Dryad, TNC, CSV, matrix) |
-| `topology.jl` | Structural metrics (connectance, modularity, k-core) |
-| `robustness.jl` | Sequential removal experiments |
+| `topology.jl` | Structural metrics (connectance, modularity, k-core, trophic_level, trophic_pagerank) |
+| `robustness.jl` | Sequential removal experiments, `:cascade_extinction` metric |
 | `spectral.jl` | Jacobian analysis, LV equilibrium, parameterization |
-| `connectivity.jl` | Source/sink/stepping-stone metrics |
-| `synthesis.jl` | Cross-scale synthesis with z-scored fragility |
-| `dynamics.jl` | Bifurcation, cascade, reactivity, sensitivity |
+| `connectivity.jl` | Source/sink/stepping-stone metrics (rank-based normalization) |
+| `synthesis.jl` | Cross-scale synthesis with z-scored fragility (min-sites guard, rank-percentile fallback) |
+| `dynamics.jl` | Bifurcation, cascade, reactivity, multivariate OU EWS, thermodynamic MC sensitivity |

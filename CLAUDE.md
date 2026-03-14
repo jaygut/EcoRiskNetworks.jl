@@ -34,12 +34,12 @@ python3 scripts/14_generate_brief.py
 ## Source Modules
 - `src/types.jl` — Core types: FoodWeb, ConnectivityNetwork, SynthesisResult, CommunityJacobian
 - `src/io.jl` — Data loading (Dryad, TNC, CSV, matrix formats)
-- `src/topology.jl` — Structural metrics (connectance, modularity, k-core, degree, betweenness)
-- `src/robustness.jl` — Sequential removal experiments with multiple strategies
+- `src/topology.jl` — Structural metrics (connectance, modularity, k-core, degree, betweenness, trophic_level, trophic_pagerank)
+- `src/robustness.jl` — Sequential removal experiments with multiple strategies, `:cascade_extinction` metric
 - `src/spectral.jl` — Jacobian analysis, LV equilibrium (with feasibility enforcement), eigenvalue stability, parameterize_lv
-- `src/connectivity.jl` — Source/sink/stepping-stone metrics and role classification
-- `src/synthesis.jl` — Cross-scale synthesis with z-scored fragility index
-- `src/dynamics.jl` — Bifurcation sweeps, cascade extinction, reactivity, silent catastrophe sweeps, Monte Carlo sensitivity
+- `src/connectivity.jl` — Source/sink/stepping-stone metrics and role classification (rank-based normalization)
+- `src/synthesis.jl` — Cross-scale synthesis with z-scored fragility index (min-sites guard, rank-percentile fallback when N<5)
+- `src/dynamics.jl` — Bifurcation sweeps, cascade extinction, reactivity, silent catastrophe sweeps (multivariate OU EWS), thermodynamic Monte Carlo sensitivity (preserves conversion efficiency)
 
 ## Demo Scripts (demos/greater_antilles_case_study/scripts/)
 - `01_fetch_data.jl` — Download Dryad food web data
@@ -62,6 +62,11 @@ python3 scripts/14_generate_brief.py
 - Modularity weight: -1 (higher modularity buffers cascades, reduces fragility)
 - Feasibility enforcement: iterative removal of species with negative equilibrium abundances
 - R₅₀ computation: uses nrandom=50 replicates (not 1)
+- Multivariate EWS: N-dimensional Ornstein-Uhlenbeck process (not scalar) for silent catastrophe detection
+- Thermodynamic MC: Monte Carlo perturbations preserve conversion efficiency constraints
+- Cascade model: `:cascade_extinction` metric integrated into robustness framework
+- Rank normalization: connectivity metrics use rank-based normalization for robustness to outliers
+- Min-sites guard: fragility z-scoring falls back to rank-percentile when N<5 sites
 
 ## AGPL Warning
 - `EcologicalNetworksDynamics.jl` is AGPL-licensed

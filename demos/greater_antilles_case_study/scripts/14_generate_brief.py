@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-14_generate_brief.py — Generate executive brief (.docx) from results.
+14_generate_brief.py -- Generate executive brief (.docx) from results.
 
 Reads CSVs from results/ and embeds PNGs from figures/.
 Output: results/executive_brief.docx
@@ -185,7 +185,7 @@ def add_title_page(doc):
     tagline.alignment = WD_ALIGN_PARAGRAPH.CENTER
     run = tagline.add_run(
         "Why the largest unmodelled tail risk in global finance\n"
-        "hides in plain sight \u2014 and how network ecology reveals it"
+        "hides in plain sight, and how network ecology reveals it"
     )
     run.font.size = Pt(12)
     run.font.color.rgb = ACCENT_BLUE
@@ -196,7 +196,7 @@ def add_title_page(doc):
 
     info = doc.add_paragraph()
     info.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = info.add_run("EcoRiskNetworks.jl \u2014 Executive Brief")
+    run = info.add_run("EcoRiskNetworks.jl: Executive Brief")
     run.font.size = Pt(11)
     run.font.color.rgb = MED_GRAY
 
@@ -271,8 +271,8 @@ def add_executive_summary(doc):
         "risks by severity over the next decade. Yet nature-related "
         "financial risk remains the single largest unmodelled tail "
         "risk in global portfolios. The World Bank estimates that "
-        "$44 trillion of economic value generation \u2014 over half "
-        "of global GDP \u2014 is moderately or highly dependent on "
+        "$44 trillion of economic value generation (over half "
+        "of global GDP) is moderately or highly dependent on "
         "nature and its services. The Dasgupta Review (2021), "
         "commissioned by HM Treasury, concluded that humanity has "
         "been systematically mispricing nature, treating its "
@@ -283,7 +283,7 @@ def add_executive_summary(doc):
     doc.add_paragraph(
         "This brief presents a quantitative framework that reveals "
         "why conventional risk models fail to detect ecological "
-        "tipping points \u2014 and demonstrates a multi-scale network "
+        "tipping points and demonstrates a multi-scale network "
         "approach that can. Applied to Greater Antilles reef "
         "ecosystems, our analysis yields five headline findings:"
     )
@@ -292,10 +292,11 @@ def add_executive_summary(doc):
         ("Extreme structural concentration: ",
          "Across all three food webs (Cayman, Cuba, Jamaica; "
          "265 guilds each), 44\u201349% of species are concentrated "
-         "in the innermost k-core shell. This is the ecological "
-         "equivalent of concentration risk \u2014 the stability of "
-         "the entire system depends on a tightly interconnected "
-         "core that, if compromised, triggers system-wide failure."),
+         "in the innermost k-core shell. This concentration "
+         "is the ecological equivalent of concentration risk: "
+         "the stability of the entire system depends on a tightly "
+         "interconnected core that, if compromised, triggers "
+         "system-wide failure."),
         ("A 40% vulnerability gap: ",
          "Targeted removal of high-betweenness species collapses "
          "the food web 40% faster than random failure "
@@ -305,21 +306,21 @@ def add_executive_summary(doc):
         ("The silent catastrophe: ",
          "Spectral analysis detects mathematical instability "
          "(the dominant eigenvalue of the community Jacobian "
-         "crossing zero) while traditional early warning signals "
-         "\u2014 variance and lag-1 autocorrelation \u2014 remain "
-         "flat. There exists a 'silent zone' where the system is "
+         "crossing zero) while traditional early warning signals, "
+         "specifically variance and lag-1 autocorrelation, remain "
+         "flat. A 'silent zone' exists where the system is "
          "already unstable but no conventional monitoring would "
          "detect it."),
         ("Regional contagion architecture: ",
          "Of 46 reef units, 50% are isolated (no rescue effects), "
          "while a handful of source reefs along Cuba's north coast "
-         "sustain downstream recruitment. Loss of these source "
-         "nodes creates correlated failure across distant sites "
-         "\u2014 the ecological analogue of systemic contagion."),
+         "sustain downstream recruitment. Loss of key source "
+         "nodes creates correlated failure across distant sites, "
+         "the ecological analogue of systemic contagion."),
         ("Cross-scale risk amplification: ",
          "Sites that are simultaneously locally fragile and "
-         "regionally central represent the highest systemic risk "
-         "\u2014 analogous to 'too-connected-to-fail' institutions "
+         "regionally central represent the highest systemic risk, "
+         "analogous to 'too-connected-to-fail' institutions "
          "in financial networks."),
     ]
 
@@ -328,14 +329,14 @@ def add_executive_summary(doc):
 
     doc.add_paragraph()
     doc.add_paragraph(
-        "These findings carry direct implications for the emerging "
+        "The findings carry direct implications for the emerging "
         "regulatory landscape. The Taskforce on Nature-related "
         "Financial Disclosures (TNFD), the Network for Greening the "
         "Financial System (NGFS), the International Sustainability "
         "Standards Board (ISSB), and the European Central Bank (ECB) "
         "are all converging on requirements for nature-risk "
         "scenario analysis. The framework presented here provides "
-        "the quantitative backbone for such analysis \u2014 "
+        "the quantitative backbone for such analysis, "
         "translating ecological network dynamics into the language "
         "of concentration risk, tail risk, distance-to-default, and "
         "systemic contagion."
@@ -356,7 +357,7 @@ def add_nature_finance_nexus(doc):
 
     doc.add_paragraph(
         "The relationship between ecological integrity and economic "
-        "stability is not metaphorical \u2014 it is structural. "
+        "stability is not metaphorical; it is structural. "
         "Nature provides the substrate upon which all economic "
         "activity ultimately rests: pollination services worth an "
         "estimated $235\u2013577 billion annually (IPBES 2019), "
@@ -390,7 +391,7 @@ def add_nature_finance_nexus(doc):
          "The ECB found that 75% of all bank loans in the euro "
          "area are to companies with at least one form of high "
          "nature dependency. The financial system's exposure is "
-         "not concentrated in a few 'green' sectors \u2014 it "
+         "not concentrated in a few 'green' sectors; rather, it "
          "permeates the entire credit book."),
         ("$2.7 trillion (PRI 2023): ",
          "The Principles for Responsible Investment estimated "
@@ -405,8 +406,8 @@ def add_nature_finance_nexus(doc):
     doc.add_heading("The Caribbean Reef Economy", level=2)
 
     doc.add_paragraph(
-        "The Greater Antilles \u2014 Cuba, Jamaica, Hispaniola, "
-        "Puerto Rico, and the Cayman Islands \u2014 harbour some "
+        "The Greater Antilles (Cuba, Jamaica, Hispaniola, "
+        "Puerto Rico, and the Cayman Islands) harbour some "
         "of the most biodiverse and economically valuable reef "
         "systems in the Western Atlantic. Caribbean coral reefs "
         "provide ecosystem services valued at $34\u201342 billion "
@@ -422,8 +423,8 @@ def add_nature_finance_nexus(doc):
         "live coral cover since the 1970s (Gardner et al. 2003, "
         "Science). The loss of the long-spined sea urchin Diadema "
         "antillarum in 1983 triggered a region-wide regime shift "
-        "from coral-dominated to algae-dominated reefs \u2014 a "
-        "canonical example of the kind of nonlinear tipping point "
+        "from coral-dominated to algae-dominated reefs, "
+        "a canonical example of the kind of nonlinear tipping point "
         "that our framework is designed to detect and quantify. "
         "This was not a gradual decline; it was a sudden, "
         "irreversible phase transition that no conventional "
@@ -523,7 +524,7 @@ def add_five_failures(doc):
         "dynamics within regional connectivity and applying "
         "spectral stability theory, we provide a continuous, "
         "topology-aware measure of distance to ecological "
-        "tipping points \u2014 one that detects approaching "
+        "tipping points, one that detects approaching "
         "instability before it becomes irreversible."
     )
 
@@ -564,8 +565,8 @@ def add_framework_section(doc):
         ("K-core decomposition ",
          "peels the network into nested shells of increasing "
          "connectivity, revealing hierarchical structure. Species "
-         "in the innermost core are the most structurally embedded "
-         "\u2014 and their loss triggers the greatest cascading "
+         "in the innermost core are the most structurally embedded, "
+         "and their loss triggers the greatest cascading "
          "disruption (Kitsak et al. 2010, Nature Physics)."),
         ("Connectance (L/S\u00b2) ",
          "measures the fraction of realised trophic links. May's "
@@ -578,13 +579,13 @@ def add_framework_section(doc):
          "before the largest connected component drops below 50%. "
          "Following Albert et al. (2000, Nature), we compare "
          "random failure against targeted attack to reveal the "
-         "'vulnerability gap' \u2014 the discrepancy between "
+         "'vulnerability gap,' the discrepancy between "
          "average-case and worst-case resilience."),
         ("Spectral stability ",
          "tracks the dominant eigenvalue of the community "
          "Jacobian through sequential perturbation. When the "
          "real part crosses zero, the system transitions from "
-         "stable to unstable equilibrium \u2014 a mathematical "
+         "stable to unstable equilibrium, a mathematical "
          "tipping point."),
     ]
 
@@ -633,9 +634,9 @@ def add_framework_section(doc):
          "Locally at risk but isolated. Conservation priority for "
          "endemic species but limited contagion potential."),
         ("Robust-Central: ",
-         "Resilient and well-connected. These are the buffer "
-         "nodes that stabilise the regional network \u2014 "
-         "ecological 'safe assets.'"),
+         "Resilient and well-connected. Buffer "
+         "nodes that stabilise the regional network, functioning "
+         "as ecological 'safe assets.'"),
         ("Robust-Peripheral: ",
          "Low systemic concern. Resilient and isolated."),
     ]
@@ -691,7 +692,7 @@ def add_methods_section(doc):
         "eigenvalue \u03bb\u2081 (largest real part) serves as a "
         "continuous 'distance to instability' metric. When "
         "Re(\u03bb\u2081) crosses zero, the system undergoes a "
-        "bifurcation \u2014 a qualitative change in dynamical "
+        "bifurcation, a qualitative change in dynamical "
         "behaviour that corresponds to ecosystem regime shift."
     )
 
@@ -704,8 +705,8 @@ def add_methods_section(doc):
         "(Neubert & Caswell 1997). A system can be asymptotically "
         "stable (all eigenvalues negative) yet reactive "
         "(perturbations transiently amplified). In stochastic "
-        "environments with episodic disturbances \u2014 bleaching "
-        "events, hurricane damage, disease outbreaks \u2014 "
+        "environments with episodic disturbances such as bleaching "
+        "events, hurricane damage, and disease outbreaks, "
         "reactive systems experience larger fluctuations that may "
         "push them past critical thresholds before long-run "
         "stability can take effect."
@@ -734,12 +735,13 @@ def add_methods_section(doc):
         "(\u22121, since modular networks buffer cascading failure "
         "per Stouffer & Bascompte 2011), R\u2085\u2080 (\u22121), "
         "and algebraic connectivity (\u22121). Negative weights "
-        "mean that higher values of these metrics indicate greater "
-        "robustness. When fewer than 5 sites are available "
-        "(as in this case study with N=3), z-scoring is "
+        "mean that higher values of the corresponding metrics "
+        "indicate greater robustness. When fewer than 5 sites are "
+        "available (as in this case study with N=3), z-scoring is "
         "statistically unreliable due to unstable variance "
         "estimates. The framework automatically falls back to "
-        "rank-percentile normalization, where each metric is "
+        "rank-percentile normalization (the min-sites guard), "
+        "where each metric is "
         "replaced by its quantile rank across sites before "
         "weighting. This ensures robust comparison even with "
         "small sample sizes."
@@ -764,10 +766,11 @@ def add_results_section(doc):
         "repository (Roopnarine & Hertog 2012; DOI: "
         "10.5061/dryad.c213h), each comprising 265 functional "
         "guilds representing the complete trophic structure of "
-        "Cayman Islands, Cuba, and Jamaica reef ecosystems. These "
-        "are among the most detailed reef food web reconstructions "
-        "available, spanning primary producers through apex "
-        "predators including reef sharks, groupers, and barracuda."
+        "Cayman Islands, Cuba, and Jamaica reef ecosystems. The "
+        "food webs are among the most detailed reef trophic "
+        "reconstructions available, spanning primary producers "
+        "through apex predators including reef sharks, groupers, "
+        "and barracuda."
     )
     doc.add_paragraph(
         "Regional connectivity is modelled as a 46-unit synthetic "
@@ -814,12 +817,12 @@ def add_results_section(doc):
         "The structural profiles (Figure 1) reveal striking "
         "similarity across the three sites despite their geographic "
         "separation: connectance ranges narrowly from 0.054 "
-        "(Cayman) to 0.058 (Jamaica), and mean in-degree spans "
-        "14.2\u201315.0. This convergence is ecologically "
-        "meaningful \u2014 it reflects shared evolutionary "
+        "(Cayman) to 0.059 (Jamaica), and mean in-degree spans "
+        "14.21\u201315.0. This convergence is ecologically "
+        "meaningful, reflecting shared evolutionary "
         "pressures shaping Caribbean reef trophic architecture "
         "(Roopnarine 2006). However, subtle differences emerge: "
-        "Jamaica exhibits the highest connectance (0.058), the "
+        "Jamaica exhibits the highest connectance (0.059), the "
         "deepest k-core (shell 25), and the most trophic links "
         "(4,105), suggesting a denser, more deeply interconnected "
         "food web."
@@ -827,15 +830,25 @@ def add_results_section(doc):
 
     add_figure(doc, "fig01_structural_profile.png",
                "Figure 1. Local structural profiles across three "
-               "Caribbean reef food webs (265 guilds each). "
-               "Jamaica's higher connectance and deeper k-core "
-               "indicate a denser trophic architecture.")
+               "Caribbean reef food webs (Cayman Islands, Cuba, "
+               "Jamaica; 265 functional guilds each). Four-panel "
+               "horizontal bar chart comparing connectance "
+               "(Cayman 0.054, Cuba 0.055, Jamaica 0.059), maximum "
+               "k-core shell depth (Cayman 23, Cuba 24, Jamaica 25), "
+               "mean in-degree (Cayman 14.21, Cuba 14.62, "
+               "Jamaica 15.0), and maximum betweenness centrality "
+               "(Cayman 0.014, Cuba 0.013, Jamaica 0.014). "
+               "The narrow ranges across sites reflect shared "
+               "evolutionary constraints on Caribbean reef trophic "
+               "architecture, while Jamaica's consistently higher "
+               "values indicate a denser and more deeply "
+               "interconnected food web structure.")
 
     doc.add_paragraph(
         "The k-core architecture (Figure 2) reveals a dramatic "
         "pattern: all three webs are dominated by a single massive "
         "inner core. In Cayman, 48.7% of all species (129 of 265) "
-        "reside in shell 23 \u2014 the innermost core. Cuba (44.5% "
+        "reside in shell 23, the innermost core. Cuba (44.5% "
         "in shell 24) and Jamaica (45.7% in shell 25) show similar "
         "concentration. The remaining species are distributed "
         "thinly across outer shells, with 6\u20139% in the "
@@ -847,17 +860,28 @@ def add_results_section(doc):
         "signature of fragility-through-interconnection. The "
         "inner core functions as a single tightly-coupled unit: "
         "if perturbation reaches the core, it reaches nearly "
-        "half the ecosystem simultaneously. This is analogous "
-        "to the financial concentration risk that characterised "
-        "the 2008 crisis \u2014 where interconnectedness among "
-        "major banks meant that the failure of one threatened all."
+        "half the ecosystem simultaneously. This pattern is "
+        "analogous to the financial concentration risk that "
+        "characterised the 2008 crisis, where interconnectedness "
+        "among major banks meant that the failure of one "
+        "threatened all."
     )
 
     add_figure(doc, "fig02_kcore_architecture.png",
-               "Figure 2. K-core shell architecture. The "
-               "dominant rightmost bars show that ~45\u201349% of "
-               "species concentrate in the innermost core, "
-               "creating extreme structural fragility.")
+               "Figure 2. K-core shell distribution for all three "
+               "reef food webs (265 guilds each), displayed as a "
+               "grouped bar chart. The distribution is extremely "
+               "right-skewed: approximately 45\u201349% of species "
+               "concentrate in the innermost shell (k=23 for "
+               "Cayman, k=24 for Cuba, k=25 for Jamaica). A small "
+               "secondary peak at k=0 (6\u20139% of species) "
+               "represents the peripheral shell. The bimodal "
+               "pattern, with a sparse middle region and a massive "
+               "innermost core, indicates that the majority of "
+               "species are locked into a single tightly coupled "
+               "structural unit, creating extreme concentration "
+               "fragility. Intermediate k-shells contain fewer "
+               "than 5% of species each.")
 
     # 6.3 Robustness
     doc.add_heading("6.3 Robustness Under Targeted Attack", level=2)
@@ -885,16 +909,17 @@ def add_results_section(doc):
         "operationally relevant finding for financial risk "
         "assessment. Under random species loss (simulating "
         "diffuse environmental degradation), all three webs "
-        "exhibit moderate resilience: R\u2085\u2080 \u2248 0.45, "
+        "exhibit moderate resilience: R\u2085\u2080 \u2248 0.45"
+        "\u20130.46, "
         "meaning roughly 45% of species must be lost before the "
         "network fragments. This would suggest comfortable "
         "margins under a naive risk assessment."
     )
 
     doc.add_paragraph(
-        "However, targeted removal by betweenness centrality "
-        "\u2014 systematically eliminating species that serve as "
-        "critical bridges in the trophic network \u2014 achieves "
+        "However, targeted removal by betweenness centrality, "
+        "systematically eliminating species that serve as "
+        "critical bridges in the trophic network, achieves "
         "the same 50% fragmentation at R\u2085\u2080 \u2248 0.27. "
         "This 40% acceleration in collapse demonstrates that "
         "real-world stressors (overfishing of keystone predators, "
@@ -909,23 +934,36 @@ def add_results_section(doc):
         "in current risk models. Degree-targeted removal "
         "(R\u2085\u2080 \u2248 0.35) and k-core-based removal "
         "(R\u2085\u2080 \u2248 0.41) fall between the extremes, "
-        "confirming that betweenness centrality \u2014 the "
-        "capacity to bridge disparate parts of the food web \u2014 "
+        "confirming that betweenness centrality, the "
+        "capacity to bridge disparate parts of the food web, "
         "is the most dangerous structural vulnerability."
     )
 
     add_figure(doc, "fig03_robustness_curves.png",
-               "Figure 3. Robustness curves under four removal "
-               "strategies. The shaded 'vulnerability gap' between "
-               "random (gray) and betweenness-targeted (coral) "
-               "removal represents the blind spot in conventional "
-               "risk models. Diamond markers indicate R\u2085\u2080 "
-               "thresholds.")
+               "Figure 3. Robustness curves under four sequential "
+               "removal strategies for all three food webs "
+               "(panels a, b, c: Cayman, Cuba, Jamaica; "
+               "265 guilds each). Strategies: random failure "
+               "(gray envelope, n=50 replicates), k-core targeting "
+               "(teal), degree targeting (blue), and betweenness "
+               "targeting (orange). The y-axis shows the fraction "
+               "of the largest connected component remaining; the "
+               "x-axis shows the fraction of species removed. "
+               "Dashed horizontal line marks R\u2085\u2080 = 0.5. "
+               "Diamond markers indicate R\u2085\u2080 thresholds "
+               "for each strategy. Betweenness-targeted attacks "
+               "are most devastating (R\u2085\u2080 \u2248 0.27), "
+               "while random removal is most benign "
+               "(R\u2085\u2080 \u2248 0.45\u20130.46), revealing a "
+               "~40% vulnerability gap. The shaded region between "
+               "random and betweenness curves quantifies the "
+               "blind spot in risk models calibrated on average-case "
+               "failure.")
 
     add_key_finding_box(doc,
         "A risk model calibrated on random failure would "
         "underestimate the true collapse probability by ~40%. "
-        "This is not a minor calibration error \u2014 it is the "
+        "This is not a minor calibration error; it is the "
         "difference between 'adequate resilience' and 'near the "
         "tipping point.'"
     )
@@ -939,8 +977,8 @@ def add_results_section(doc):
     doc.add_paragraph(
         "The spectral trajectory (Figure 4) tracks the dominant "
         "eigenvalue of the community Jacobian as species are "
-        "sequentially removed. This is the mathematical "
-        "'canary in the coal mine' \u2014 a continuous metric of "
+        "sequentially removed. This eigenvalue serves as "
+        "a continuous metric of "
         "distance to the stability boundary."
     )
 
@@ -951,7 +989,7 @@ def add_results_section(doc):
         "through the first 15\u201320 removal steps, oscillating "
         "within a narrow band. Then, as the accumulated species "
         "loss reaches a critical threshold, the eigenvalue "
-        "undergoes a sharp negative plunge \u2014 the mathematical "
+        "undergoes a sharp negative plunge, the mathematical "
         "signature of catastrophic regime shift. Cuba and Jamaica "
         "show particularly dramatic collapses around steps 22\u201327, "
         "where the eigenvalue drops from near zero to \u22121.0 "
@@ -964,19 +1002,31 @@ def add_results_section(doc):
         "the thin lines (raw data) show substantial stochastic "
         "variation, but the smoothed trends (thick lines) reveal "
         "that the approach to instability is gradual and "
-        "detectable \u2014 if one is looking at the right metric. "
+        "detectable, provided one is looking at the right metric. "
         "The 'silent catastrophe' arises because conventional "
         "ecological monitoring (species counts, biomass surveys) "
         "may show no obvious decline during this approach phase."
     )
 
     add_figure(doc, "fig04_spectral_trajectory.png",
-               "Figure 4. Spectral trajectory showing the dominant "
-               "eigenvalue approaching and crossing the stability "
-               "boundary. The red-shaded region indicates the "
-               "unstable regime. Note the sharp collapse at steps "
-               "22\u201327, preceded by a deceptively stable-looking "
-               "plateau.")
+               "Figure 4. Spectral trajectory of the dominant "
+               "eigenvalue of the community Jacobian (real part) "
+               "plotted against sequential species removal step "
+               "for Cayman, Cuba, and Jamaica food webs. Red "
+               "dashed line at zero marks the stability boundary; "
+               "pink shading above zero indicates the unstable "
+               "regime. Cayman and Cuba begin near zero with "
+               "mild initial instability, while Jamaica remains "
+               "stable longer before a sharp collapse. Faint "
+               "envelopes represent the 90% sensitivity interval "
+               "from thermodynamic Monte Carlo perturbation "
+               "(100 parameter samples with paired noise preserving "
+               "conversion efficiency). The title 'Spectral "
+               "Trajectory: Silent Catastrophe' reflects the "
+               "finding that conventional monitoring metrics show "
+               "no obvious decline during the approach phase, "
+               "despite the eigenvalue signalling imminent "
+               "instability.")
 
     # 6.5 Food Web Topology
     doc.add_heading("6.5 Food Web Topology", level=2)
@@ -992,7 +1042,7 @@ def add_results_section(doc):
 
     doc.add_paragraph(
         "The dominant feature across all three food webs is the "
-        "dense block in the lower-right corner \u2014 this is the "
+        "dense block in the lower-right corner: this is the "
         "innermost k-core, containing 44\u201349% of all species. "
         "Within this block, nearly every species interacts with "
         "every other, creating the tightly-coupled unit that "
@@ -1006,11 +1056,24 @@ def add_results_section(doc):
     )
 
     add_figure(doc, "fig07_foodweb_diagrams.png",
-               "Figure 7. Adjacency matrix heatmaps of three "
-               "Caribbean food webs, sorted by k-core shell. The "
-               "dense lower-right block is the innermost core "
-               "(44\u201349% of species). Amber lines mark k-core "
-               "shell boundaries.")
+               "Figure 7. Adjacency matrix heatmaps for three "
+               "Caribbean reef food webs (panels a, b, c: Cayman, "
+               "Cuba, Jamaica; 265 guilds each). Species are "
+               "sorted by k-core shell number, with periphery "
+               "(k=0) at top-left and innermost core (k=23\u201325) "
+               "at bottom-right. Each dark pixel indicates the "
+               "presence of a trophic interaction (predator-prey "
+               "link). Amber grid lines mark k-core shell "
+               "boundaries. The dense block in the lower-right "
+               "corner corresponds to the innermost core "
+               "(44\u201349% of all species), where nearly every "
+               "guild interacts with every other. The sparse "
+               "upper-left region contains peripheral species "
+               "with limited connectivity. This core-periphery "
+               "architecture, common across all three sites, "
+               "reveals that a single tightly-coupled structural "
+               "unit dominates each food web. Color scale: "
+               "binary presence/absence of trophic interaction.")
 
     # 6.6 Regional Connectivity
     doc.add_heading(
@@ -1038,7 +1101,7 @@ def add_results_section(doc):
         "Antilles. Cuba's extensive north coast emerges as the "
         "dominant source region, with strong sources (blue nodes) "
         "concentrated along the northern shelf edge between "
-        "78\u00b0W and 82\u00b0W. These source reefs export "
+        "78\u00b0W and 82\u00b0W. The source reefs export "
         "larvae downstream via the Caribbean Current, sustaining "
         "recruitment at sink and mixed-role reefs across the "
         "archipelago."
@@ -1048,8 +1111,8 @@ def add_results_section(doc):
         "Jamaica's reef cluster functions as a major sink-stepping "
         "stone complex, receiving larval input from Cuba while "
         "also relaying propagules to the broader Caribbean. The "
-        "Cayman Islands, by contrast, show limited connectivity "
-        "\u2014 their geographic isolation means they function "
+        "Cayman Islands, by contrast, show limited connectivity; "
+        "their geographic isolation means they function "
         "largely as self-recruiting units, making them highly "
         "vulnerable to local stressors without the demographic "
         "rescue effects that connected reefs enjoy."
@@ -1059,19 +1122,32 @@ def add_results_section(doc):
         "Most striking is the isolation statistic: 23 of 46 "
         "reef units (50%) are classified as isolated, falling "
         "below the 70th percentile threshold on all connectivity "
-        "metrics. These isolated reefs are functionally "
-        "independent \u2014 their persistence depends entirely "
+        "metrics. Isolated reefs are functionally "
+        "independent; their persistence depends entirely "
         "on local conditions, with no network buffer against "
         "disturbance."
     )
 
     add_figure(doc, "fig05_connectivity_map.png",
-               "Figure 5. Caribbean reef connectivity network. "
-               "Nodes coloured by role (blue = source, pink = sink, "
-               "orange = stepping stone, purple = mixed, gray = "
-               "isolated), sized by stepping-stone value. "
-               "Arrows show top-25% dispersal connections. "
-               "Gray polygons approximate island coastlines.")
+               "Figure 5. Geographic map of Greater Antilles reef "
+               "connectivity network (46 reef units). Island "
+               "coastlines (Cuba, Jamaica, Cayman Islands, "
+               "Hispaniola) are rendered as gray polygons over an "
+               "ocean background. Each reef unit is plotted at its "
+               "geographic coordinates and coloured by connectivity "
+               "role classification: strong source (blue), strong "
+               "sink (salmon), stepping stone (orange), mixed "
+               "(pink), and isolated (gray). Node size is "
+               "proportional to stepping-stone value. Bezier "
+               "dispersal arcs depict the top-25% larval transport "
+               "connections, revealing the dominant westward flow "
+               "driven by the Caribbean Current. Rank-based "
+               "normalization (quantile ranks with fractional "
+               "tie-averaging) was applied to source strength, "
+               "sink dependence, and stepping-stone metrics before "
+               "role classification using 70th-percentile "
+               "thresholds. Of 46 units, 50% are classified as "
+               "isolated (below threshold on all metrics).")
 
     add_key_finding_box(doc,
         "The connectivity architecture creates a hidden "
@@ -1079,9 +1155,9 @@ def add_results_section(doc):
         "independent share demographic dependencies through "
         "larval dispersal. Loss of a source reef on Cuba's "
         "north coast would trigger recruitment failure at "
-        "downstream sinks across the entire archipelago \u2014 "
-        "correlated losses that portfolio diversification "
-        "models would not predict."
+        "downstream sinks across the entire archipelago, "
+        "producing correlated losses that portfolio "
+        "diversification models would not predict."
     )
 
     # 6.7 Cross-Scale Synthesis
@@ -1094,15 +1170,15 @@ def add_results_section(doc):
         "structural metrics per site: Jamaica's markedly higher "
         "connectance translates to higher fragility under the "
         "z-scored index. Panel (b) reveals that Cayman's source "
-        "strength far exceeds its sink dependence \u2014 it is a "
-        "net exporter of larvae despite its small size \u2014 "
+        "strength far exceeds its sink dependence, indicating "
+        "it is a net exporter of larvae despite its small size, "
         "while Jamaica shows the highest stepping-stone value."
     )
 
     doc.add_paragraph(
         "The quadrant plot (panel c) is the operational "
-        "risk-classification tool. Cayman plots in the "
-        "fragile-peripheral zone (moderate local fragility, "
+        "risk-classification tool. Cuba and Cayman plot in the "
+        "robust-peripheral zone (lower local fragility, "
         "lower regional centrality), while Jamaica emerges as "
         "the system with the highest combination of local "
         "fragility and regional centrality. The heatmap "
@@ -1114,10 +1190,26 @@ def add_results_section(doc):
     )
 
     add_figure(doc, "fig06_synthesis_grid.png",
-               "Figure 6. Cross-scale risk synthesis. (a) Normalised "
-               "local metrics. (b) Regional connectivity scores. "
-               "(c) Fragility vs. centrality quadrant classification. "
-               "(d) Multi-scale risk heatmap.")
+               "Figure 6. Four-panel cross-scale risk synthesis "
+               "for the three study sites (Cayman, Cuba, Jamaica). "
+               "(a) Normalized structural metrics by site, showing "
+               "connectance, modularity, R\u2085\u2080, and "
+               "algebraic connectivity on a common scale. "
+               "(b) Regional connectivity scores (source strength, "
+               "sink dependence, stepping-stone value) derived from "
+               "rank-based normalization of the 46-unit dispersal "
+               "network. (c) Cross-scale 2\u00d72 risk "
+               "classification scatter plot with fragility index "
+               "on the x-axis and regional centrality on the "
+               "y-axis. Cuba and Cayman classify as "
+               "robust-peripheral; Jamaica classifies as "
+               "robust-central with the highest combined fragility "
+               "and centrality score. (d) Multi-scale risk summary "
+               "heatmap integrating all metrics. The fragility "
+               "index uses rank-percentile normalization "
+               "(min-sites guard, N=3 < 5) rather than z-scoring "
+               "to ensure stable comparison across the small "
+               "number of sites.")
 
     doc.add_page_break()
 
@@ -1157,7 +1249,7 @@ def add_dynamics_section(doc):
     doc.add_paragraph(
         "The dramatic spike visible at fishing pressure \u2248 1.4 "
         "in the Cuba and Jamaica curves represents a transient "
-        "biomass explosion \u2014 a well-documented ecological "
+        "biomass explosion, a well-documented ecological "
         "phenomenon where the removal of top predators releases "
         "mesopredators from top-down control, temporarily inflating "
         "total biomass before the system reorganises into a "
@@ -1168,21 +1260,34 @@ def add_dynamics_section(doc):
 
     doc.add_paragraph(
         "The forward and backward sweeps show limited separation, "
-        "suggesting that for these highly connected food webs, "
+        "suggesting that for the highly connected food webs "
+        "studied here, "
         "the bifurcation is relatively sharp but without strong "
         "hysteresis. This is noteworthy: it means that if fishing "
         "pressure were reduced promptly after the transition, "
-        "recovery might be possible \u2014 but the window is "
+        "recovery might be possible, but the window is "
         "narrow, and delay makes irreversibility more likely as "
         "secondary extinctions accumulate."
     )
 
     add_figure(doc, "fig08_bifurcation.png",
-               "Figure 8. Bifurcation diagram: total equilibrium "
-               "biomass vs. fishing pressure. Forward sweeps (solid) "
-               "and backward sweeps (dashed) test for hysteresis. "
-               "The sharp spike at pressure \u2248 1.4 reflects "
-               "mesopredator release.")
+               "Figure 8. Bifurcation diagram showing total "
+               "equilibrium biomass (y-axis) as a function of "
+               "fishing pressure (x-axis, 0\u20132.0\u00d7 baseline "
+               "top-predator mortality) for Cayman, Cuba, and "
+               "Jamaica food webs (265 guilds each). Forward "
+               "sweeps (solid lines) and backward sweeps (dashed "
+               "lines) test for hysteresis. Cuba and Jamaica show "
+               "a sharp transient biomass spike near "
+               "pressure \u2248 1.4, reflecting mesopredator release "
+               "following top-predator removal. Cayman exhibits a "
+               "relatively smooth decline. Limited separation "
+               "between forward and backward curves suggests weak "
+               "hysteresis, indicating that prompt pressure "
+               "reduction could allow recovery. The Lotka-Volterra "
+               "equilibrium is re-solved at each pressure step with "
+               "iterative feasibility enforcement (species with "
+               "negative equilibrium biomass are removed).")
 
     # 7.2 Cascade Extinctions
     doc.add_heading("7.2 Cascade Extinctions", level=2)
@@ -1194,7 +1299,8 @@ def add_dynamics_section(doc):
         "degree and betweenness centrality, we remove the species, "
         "re-solve the Lotka-Volterra equilibrium with feasibility "
         "enforcement, and count how many additional species fall "
-        "below the extinction threshold."
+        "below the extinction threshold. This directed trophic "
+        "cascade methodology follows Dunne et al. (2002)."
     )
 
     doc.add_paragraph(
@@ -1206,7 +1312,7 @@ def add_dynamics_section(doc):
         "near-uniformity of cascade size across the top-10 "
         "removals indicates that once a perturbation penetrates "
         "the inner k-core, cascade propagation is "
-        "near-deterministic \u2014 the tightly coupled core "
+        "near-deterministic: the tightly coupled core "
         "behaves as a single unit."
     )
 
@@ -1221,10 +1327,23 @@ def add_dynamics_section(doc):
     )
 
     add_figure(doc, "fig09_cascade_waterfall.png",
-               "Figure 9. Cascade waterfall: secondary extinctions "
-               "triggered by removal of top-ranked species. Blue = "
-               "degree-based targeting; orange = betweenness-based. "
-               "Each bar represents a single species removal.")
+               "Figure 9. Cascade waterfall diagrams for three "
+               "food webs (panels a, b, c: Cayman, Cuba, Jamaica; "
+               "265 guilds each). Secondary extinctions resulting "
+               "from removal of each of the top-10 species ranked "
+               "by degree centrality (blue bars) and betweenness "
+               "centrality (orange bars). Each bar represents a "
+               "single species removal, with height indicating "
+               "the number of secondary extinctions triggered "
+               "through directed trophic cascades (following "
+               "Dunne et al. 2002). All bars fall in the range "
+               "of ~200\u2013218 secondary extinctions (74\u201383% "
+               "of the food web), and the near-uniformity across "
+               "the top-10 removals indicates that once a "
+               "perturbation penetrates the innermost k-core, "
+               "cascade propagation is near-deterministic. "
+               "Degree-targeted and betweenness-targeted removals "
+               "produce virtually identical cascade magnitudes.")
 
     add_key_finding_box(doc,
         "The cascade results reveal that Caribbean reef food webs "
@@ -1251,8 +1370,8 @@ def add_dynamics_section(doc):
         "Ornstein-Uhlenbeck process (dX = J\u00b7X dt + "
         "\u03c3\u00b7dW, where J is the community Jacobian and "
         "X is the vector of biomass deviations from equilibrium) "
-        "to extract early warning signals \u2014 variance and "
-        "lag-1 autocorrelation of total community biomass "
+        "to extract early warning signals, specifically variance "
+        "and lag-1 autocorrelation of total community biomass "
         "(right axis, orange dashed). This multivariate "
         "formulation captures the critical phenomenon whereby "
         "compensatory dynamics between species can mask instability "
@@ -1264,15 +1383,15 @@ def add_dynamics_section(doc):
         "instability) throughout much of the parameter sweep, "
         "with fluctuations reflecting the complex landscape of "
         "Lotka-Volterra equilibria as species are progressively "
-        "stressed. Crucially, EWS are computed on total community "
-        "biomass from the full N-dimensional multivariate "
+        "stressed. Crucially, EWS metrics are computed on total "
+        "community biomass from the full N-dimensional multivariate "
         "Ornstein-Uhlenbeck simulation (dX = J\u00b7X dt + "
         "\u03c3\u00b7dW), capturing compensatory dynamics between "
         "species that mask instability from aggregate signals. "
         "The variance signal shows occasional spikes but "
         "no sustained trend that would reliably indicate "
         "approaching collapse. The autocorrelation is chronically "
-        "elevated but nearly constant \u2014 it fails to "
+        "elevated but nearly constant; it fails to "
         "distinguish 'far from collapse' from 'at the edge of "
         "collapse.'"
     )
@@ -1283,25 +1402,42 @@ def add_dynamics_section(doc):
         "unstable (eigenvalue > 0) but where EWS provide no "
         "warning. This is the core argument of 'The Missing "
         "Catastrophe': ecological monitoring based on "
-        "variance/autocorrelation \u2014 the standard toolkit of "
-        "early warning signal research (Scheffer et al. 2009, "
-        "Nature; Dakos et al. 2012) \u2014 can systematically "
-        "fail when the system's approach to instability does not "
-        "produce the expected statistical signatures."
+        "variance/autocorrelation (the standard toolkit of "
+        "early warning signal research, following Scheffer et "
+        "al. 2009, Nature, and Dakos et al. 2012) can "
+        "systematically fail when the system's approach to "
+        "instability does not produce the expected statistical "
+        "signatures."
     )
 
     add_figure(doc, "fig10_silent_catastrophe.png",
-               "Figure 10. The Silent Catastrophe. Left axis (blue): "
-               "dominant eigenvalue. Right axis (orange dashed): "
-               "EWS variance. 'SILENT ZONE' marks where the system "
-               "is already unstable but EWS provide no warning.")
+               "Figure 10. The Silent Catastrophe: three-panel "
+               "dual-axis figure (panels a, b, c: Cayman, Cuba, "
+               "Jamaica). Left axis (blue solid line): dominant "
+               "eigenvalue of the community Jacobian as a "
+               "function of fishing pressure (0\u20132.0). Right "
+               "axis (orange dashed line): early warning signal "
+               "(EWS) variance computed from the full "
+               "N-dimensional multivariate Ornstein-Uhlenbeck "
+               "simulation (dX = J\u00b7X dt + \u03c3\u00b7dW). "
+               "Red vertical annotations mark the 'SILENT ZONE' "
+               "where the dominant eigenvalue is positive "
+               "(indicating mathematical instability) but EWS "
+               "variance shows only sporadic spikes rather than "
+               "the sustained rising trend expected from critical "
+               "slowing down theory. The eigenvalue remains mostly "
+               "above zero throughout the sweep, yet EWS provide "
+               "no reliable warning of approaching collapse. This "
+               "failure of scalar EWS under multivariate dynamics "
+               "arises because compensatory fluctuations between "
+               "species cancel in the aggregate biomass signal.")
 
     add_key_finding_box(doc,
         "If financial institutions rely on conventional ecological "
         "monitoring (analogous to using trailing indicators like "
         "NPL ratios), they will miss the approach to ecological "
         "tipping points. Spectral analysis of community dynamics "
-        "provides a leading indicator \u2014 the ecological "
+        "provides a leading indicator, the ecological "
         "equivalent of market-implied probability of default."
     )
 
@@ -1317,7 +1453,7 @@ def add_dynamics_section(doc):
         "positive reactivity) captures system states that are "
         "theoretically stable but amplify short-term "
         "perturbations. Jamaica shows the highest reactivity "
-        "values (\u2248 0.67) among the three sites \u2014 "
+        "values (\u2248 0.67) among the three sites, "
         "meaning that even when the Jamaican food web is "
         "technically stable, episodic disturbances (bleaching "
         "events, hurricanes) are amplified 67% above their "
@@ -1326,7 +1462,7 @@ def add_dynamics_section(doc):
 
     doc.add_paragraph(
         "The Monte Carlo sensitivity analysis (Figure 11b) uses "
-        "thermodynamically consistent perturbation: for each "
+        "thermodynamic Monte Carlo perturbation: for each "
         "predation pair, attack rates are perturbed by \u00b110% "
         "using a shared noise factor that preserves the "
         "conversion efficiency ratio (A\u2c7c\u1d62/|A\u1d62\u2c7c| "
@@ -1339,16 +1475,33 @@ def add_dynamics_section(doc):
         "tight confidence intervals during the early removal "
         "steps (indicating robust stability estimates), but the "
         "bands widen dramatically near the collapse threshold "
-        "\u2014 precisely where precision matters most for risk "
-        "management."
+        "(around steps 20\u201325), precisely where precision "
+        "matters most for risk management."
     )
 
     add_figure(doc, "fig11_reactivity_sensitivity.png",
-               "Figure 11. (a) Stability vs. reactivity: the "
-               "'stable but reactive' zone indicates transient "
-               "amplification risk. (b) Spectral trajectory with "
-               "90% Monte Carlo confidence interval from 100 "
-               "parameter perturbations.")
+               "Figure 11. Two-panel analysis of transient "
+               "dynamics and parametric uncertainty for Cayman, "
+               "Cuba, and Jamaica food webs. (a) Stability vs. "
+               "reactivity scatter plot: x-axis shows the dominant "
+               "eigenvalue (asymptotic stability), y-axis shows "
+               "reactivity (maximum eigenvalue of the Hermitian "
+               "part (J+J')/2). The yellow-shaded 'stable but "
+               "reactive' zone (negative eigenvalue, positive "
+               "reactivity) captures states where perturbations "
+               "are transiently amplified before long-run decay. "
+               "Most Jamaica points cluster near zero stability "
+               "with positive reactivity (\u22480.67). "
+               "(b) Spectral trajectory with 90% confidence "
+               "interval (shaded bands) from 100 thermodynamic "
+               "Monte Carlo samples. Paired perturbation of "
+               "attack rates (\u00b110%) preserves conversion "
+               "efficiency (A_ji/|A_ij| = e \u2248 0.45), "
+               "maintaining thermodynamic consistency. Confidence "
+               "bands are tight during early removal steps but "
+               "widen dramatically near collapse (~steps 20\u201325), "
+               "indicating that parametric uncertainty is "
+               "amplified precisely at the critical transition.")
 
     doc.add_page_break()
 
@@ -1413,8 +1566,9 @@ def add_financial_section(doc):
         ("EU CSRD / ESRS E4",
          "Mandatory biodiversity reporting for large EU "
          "companies from 2025",
-         "Food web metrics provide quantitative biodiversity "
-         "indicators beyond simple species counts"),
+         "Food web metrics (trophic level, PageRank, k-core "
+         "depth) provide quantitative biodiversity indicators "
+         "beyond simple species counts"),
     ]
 
     for j, (fw, req, addr) in enumerate(reg_data, 1):
@@ -1521,10 +1675,10 @@ def add_financial_section(doc):
          "are invisible to standard financial analysis. A portfolio "
          "holding tourism assets in both Jamaica and Cuba appears "
          "geographically diversified, but our connectivity analysis "
-         "shows these systems share recruitment dependencies. "
+         "shows the two systems share recruitment dependencies. "
          "Loss of Cuban source reefs would degrade Jamaican "
-         "reef health within 5\u201315 years as recruitment fails "
-         "\u2014 a delayed but deterministic correlation."),
+         "reef health within 5\u201315 years as recruitment fails, "
+         "a delayed but deterministic correlation."),
         ("Nonlinear and irreversible: ",
          "The bifurcation analysis shows that ecosystem response "
          "to stress is not proportional. Small incremental "
@@ -1546,28 +1700,29 @@ def add_financial_section(doc):
     )
 
     doc.add_paragraph(
-        "To ground these abstract financial concepts, consider "
-        "the economic value at risk in the Greater Antilles. "
-        "Caribbean coral reefs generate approximately $36 billion "
-        "annually in ecosystem services (Burke et al. 2011). "
-        "The fisheries sector directly supports 300,000 Caribbean "
-        "households, while reef-adjacent tourism generates "
-        "substantially more. Coastal protection from reef "
-        "structures prevents an estimated $1.8 billion in annual "
-        "flood damage across the Caribbean (Reguero et al. 2019, "
-        "Nature Communications)."
+        "To ground the abstract financial concepts in concrete "
+        "terms, consider the economic value at risk in the "
+        "Greater Antilles. Caribbean coral reefs generate "
+        "approximately $36 billion annually in ecosystem "
+        "services (Burke et al. 2011). The fisheries sector "
+        "directly supports 300,000 Caribbean households, while "
+        "reef-adjacent tourism generates substantially more. "
+        "Coastal protection from reef structures prevents an "
+        "estimated $1.8 billion in annual flood damage across "
+        "the Caribbean (Reguero et al. 2019, Nature "
+        "Communications)."
     )
 
     doc.add_paragraph(
-        "Our analysis shows that these economic values rest on "
-        "food web structures that are (a) concentrated in a "
-        "single k-core, (b) vulnerable to targeted species loss, "
-        "and (c) approaching instability in ways that conventional "
-        "monitoring cannot detect. The 'missing catastrophe' is "
-        "not a theoretical construct \u2014 it is the gap between "
-        "what the science tells us is happening to Caribbean reef "
-        "stability and what financial risk models are capable of "
-        "seeing."
+        "Our analysis shows that the economic values catalogued "
+        "above rest on food web structures that are "
+        "(a) concentrated in a single k-core, (b) vulnerable to "
+        "targeted species loss, and (c) approaching instability "
+        "in ways that conventional monitoring cannot detect. The "
+        "'missing catastrophe' is not a theoretical construct; "
+        "it is the gap between what the science tells us is "
+        "happening to Caribbean reef stability and what financial "
+        "risk models are capable of seeing."
     )
 
     add_key_finding_box(doc,
@@ -1577,7 +1732,7 @@ def add_financial_section(doc):
         "the transition from 'gradual degradation' to 'catastrophic "
         "regime shift' means that portfolio losses are not "
         "proportional to environmental degradation. They are "
-        "convex \u2014 accelerating as the system approaches the "
+        "convex, accelerating as the system approaches the "
         "threshold, then discontinuous at the transition."
     )
 
@@ -1610,14 +1765,14 @@ def add_conclusions(doc):
         "species removal demonstrates that risk models calibrated "
         "on average-case scenarios dramatically underestimate "
         "worst-case exposure.",
-        "The 'silent catastrophe' \u2014 mathematical instability "
+        "The 'silent catastrophe,' mathematical instability "
         "detected by spectral analysis while early warning signals "
-        "remain flat \u2014 represents the single most important "
+        "remain flat, represents the single most important "
         "finding for nature-financial risk management: "
         "conventional monitoring is structurally insufficient.",
         "Cascade analysis reveals that the loss of any single "
         "keystone guild triggers 74\u201383% total ecosystem "
-        "collapse \u2014 an 'all-or-nothing' dynamic with "
+        "collapse, an 'all-or-nothing' dynamic with "
         "loss-given-default approaching 0.8.",
         "Regional connectivity creates hidden correlation "
         "structures that undermine the diversification "
@@ -1634,7 +1789,7 @@ def add_conclusions(doc):
     doc.add_heading("The Path Forward", level=2)
 
     doc.add_paragraph(
-        "Translating these findings into operational risk "
+        "Translating the findings into operational risk "
         "management requires action on three fronts:"
     )
 
@@ -1714,6 +1869,11 @@ def add_references(doc):
 
         "Dasgupta, P. (2021). The Economics of Biodiversity: "
         "The Dasgupta Review. HM Treasury, London.",
+
+        "Dunne, J.A., Williams, R.J. & Martinez, N.D. (2002). "
+        "Network structure and biodiversity loss in food webs: "
+        "robustness increases with connectance. Ecology Letters, "
+        "5(4), 558\u2013567.",
 
         "ECB/ESRB (2023). The macroprudential challenge of "
         "climate change. Joint ECB/ESRB report.",
@@ -1827,7 +1987,7 @@ def add_headers_footers(doc):
     header_para = header.paragraphs[0]
     header_para.alignment = WD_ALIGN_PARAGRAPH.RIGHT
     run = header_para.add_run(
-        "The Missing Catastrophe \u2014 Executive Brief"
+        "The Missing Catastrophe: Executive Brief"
     )
     run.font.size = Pt(8)
     run.font.color.rgb = MED_GRAY
