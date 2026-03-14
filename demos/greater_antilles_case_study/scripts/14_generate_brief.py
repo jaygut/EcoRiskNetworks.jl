@@ -285,61 +285,62 @@ def add_executive_summary(doc):
         "why conventional risk models fail to detect ecological "
         "tipping points and demonstrates a multi-scale network "
         "approach that can. Applied to Greater Antilles reef "
-        "ecosystems, our analysis yields five headline findings:"
+        "ecosystems, our analysis exposes a chain of vulnerabilities "
+        "that, taken together, constitute the largest unmodelled "
+        "tail risk in nature-dependent portfolios."
     )
 
-    findings = [
-        ("Extreme structural concentration: ",
-         "Across all three food webs (Cayman, Cuba, Jamaica; "
-         "265 guilds each), 44\u201349% of species are concentrated "
-         "in the innermost k-core shell. This concentration "
-         "is the ecological equivalent of concentration risk: "
-         "the stability of the entire system depends on a tightly "
-         "interconnected core that, if compromised, triggers "
-         "system-wide failure."),
-        ("A 40% vulnerability gap: ",
-         "Targeted removal of high-betweenness species collapses "
-         "the food web 40% faster than random failure "
-         "(R\u2085\u2080 \u2248 0.27 vs. 0.45). Current risk "
-         "models that assume random or uniform stress "
-         "underestimate true exposure by nearly half."),
-        ("The silent catastrophe: ",
-         "Spectral analysis detects mathematical instability "
-         "(the dominant eigenvalue of the community Jacobian "
-         "crossing zero) while traditional early warning signals, "
-         "specifically variance and lag-1 autocorrelation, remain "
-         "flat. A 'silent zone' exists where the system is "
-         "already unstable but no conventional monitoring would "
-         "detect it."),
-        ("Regional contagion architecture: ",
-         "Of 46 reef units, 50% are isolated (no rescue effects), "
-         "while a handful of source reefs along Cuba's north coast "
-         "sustain downstream recruitment. Loss of key source "
-         "nodes creates correlated failure across distant sites, "
-         "the ecological analogue of systemic contagion."),
-        ("Cross-scale risk amplification: ",
-         "Sites that are simultaneously locally fragile and "
-         "regionally central represent the highest systemic risk, "
-         "analogous to 'too-connected-to-fail' institutions "
-         "in financial networks."),
-    ]
-
-    for bold_text, normal_text in findings:
-        add_bullet_with_bold(doc, bold_text, normal_text)
-
-    doc.add_paragraph()
     doc.add_paragraph(
-        "The findings carry direct implications for the emerging "
-        "regulatory landscape. The Taskforce on Nature-related "
-        "Financial Disclosures (TNFD), the Network for Greening the "
-        "Financial System (NGFS), the International Sustainability "
-        "Standards Board (ISSB), and the European Central Bank (ECB) "
-        "are all converging on requirements for nature-risk "
-        "scenario analysis. The framework presented here provides "
-        "the quantitative backbone for such analysis, "
-        "translating ecological network dynamics into the language "
-        "of concentration risk, tail risk, distance-to-default, and "
-        "systemic contagion."
+        "The chain begins with structural concentration. Across "
+        "all three food webs (Cayman, Cuba, Jamaica; 265 guilds "
+        "each), 44 to 49% of species are locked into the innermost "
+        "k-core shell, a single tightly interconnected unit whose "
+        "compromise triggers system-wide failure. Because real-world "
+        "stressors do not strike at random, the concentration "
+        "creates a severe vulnerability gap: targeted removal of "
+        "high-betweenness species collapses the food web 40% "
+        "faster than random failure (R\u2085\u2080 of 0.27 versus "
+        "0.45), meaning that risk models calibrated on average-case "
+        "scenarios underestimate true exposure by nearly half. "
+        "Worse still, spectral analysis of the community Jacobian "
+        "reveals a 'silent catastrophe' in which the dominant "
+        "eigenvalue crosses zero (signalling mathematical "
+        "instability) while conventional early warning signals, "
+        "variance and lag-1 autocorrelation, remain flat. A silent "
+        "zone exists where the system is already unstable but no "
+        "standard monitoring would detect it."
+    )
+
+    doc.add_paragraph(
+        "The vulnerabilities do not remain local. Of 46 reef units "
+        "in the regional dispersal network, 50% are classified as "
+        "isolated, lacking demographic rescue effects, while a "
+        "handful of source reefs along Cuba's north coast sustain "
+        "downstream recruitment across the archipelago. Loss of "
+        "key source nodes would create correlated failure at "
+        "distant sites through larval dispersal pathways: the "
+        "ecological analogue of systemic contagion in interbank "
+        "lending networks. When local fragility and regional "
+        "centrality are synthesised in a single risk classification, "
+        "Jamaica's reef system emerges as the highest systemic risk "
+        "node, simultaneously locally fragile and regionally "
+        "critical. Jamaica is the ecological equivalent of a "
+        "too-connected-to-fail institution operating with "
+        "inadequate capital buffers."
+    )
+
+    doc.add_paragraph(
+        "The findings arrive at a moment of regulatory convergence. "
+        "The Taskforce on Nature-related Financial Disclosures "
+        "(TNFD), the Network for Greening the Financial System "
+        "(NGFS), the International Sustainability Standards Board "
+        "(ISSB), and the European Central Bank (ECB) are all "
+        "converging on requirements for nature-risk scenario "
+        "analysis. The framework presented here provides the "
+        "quantitative backbone for such analysis, translating "
+        "ecological network dynamics into the language of "
+        "concentration risk, tail risk, distance-to-default, "
+        "and systemic contagion."
     )
 
     doc.add_page_break()
@@ -372,36 +373,30 @@ def add_nature_finance_nexus(doc):
     doc.add_heading("The Scale of Exposure", level=2)
 
     doc.add_paragraph(
-        "Recent assessments have begun to quantify the financial "
-        "system's exposure to nature degradation:"
+        "Recent assessments have begun to quantify the scale of "
+        "exposure, and the numbers are staggering. The World Bank "
+        "(2021) estimates that $44 trillion of economic value "
+        "generation, over half of global GDP, is moderately or "
+        "highly dependent on nature, with agriculture, forestry, "
+        "fisheries, and the food supply chain alone accounting for "
+        "$8 trillion. Swiss Re's Biodiversity and Ecosystem "
+        "Services Index (2020) places the figure even higher at "
+        "$58 trillion of GDP facing nature-related risk, noting "
+        "that 20% of countries already show fragile ecosystem "
+        "service provision. The exposure is not confined to "
+        "obviously 'green' sectors: the ECB (2023) found that 75% "
+        "of all bank loans in the euro area are extended to "
+        "companies with at least one form of high nature "
+        "dependency, meaning the risk permeates the entire credit "
+        "book. Under a partial ecosystem collapse scenario, the "
+        "Principles for Responsible Investment (2023) estimate "
+        "that biodiversity loss could generate $2.7 trillion in "
+        "annual GDP losses by 2030. Each successive assessment "
+        "widens the recognised perimeter of exposure, yet "
+        "financial institutions remain largely unequipped to "
+        "model the nonlinear dynamics that would turn latent "
+        "exposure into realised loss."
     )
-
-    exposure_data = [
-        ("$44 trillion (World Bank 2021): ",
-         "Over half of global GDP is moderately or highly "
-         "dependent on nature. Agriculture, forestry, fisheries, "
-         "and the food/beverage supply chain alone account for "
-         "$8 trillion."),
-        ("$58 trillion (Swiss Re 2020): ",
-         "Swiss Re's Biodiversity and Ecosystem Services Index "
-         "estimated that $58 trillion of GDP faces nature-related "
-         "risk, with 20% of countries showing fragile ecosystem "
-         "service provision."),
-        ("\u20ac3.7 trillion (ECB/ESRB 2023): ",
-         "The ECB found that 75% of all bank loans in the euro "
-         "area are to companies with at least one form of high "
-         "nature dependency. The financial system's exposure is "
-         "not concentrated in a few 'green' sectors; rather, it "
-         "permeates the entire credit book."),
-        ("$2.7 trillion (PRI 2023): ",
-         "The Principles for Responsible Investment estimated "
-         "that biodiversity loss could result in $2.7 trillion "
-         "in annual GDP losses by 2030 under a 'partial "
-         "ecosystem collapse' scenario."),
-    ]
-
-    for bold_text, normal_text in exposure_data:
-        add_bullet_with_bold(doc, bold_text, normal_text)
 
     doc.add_heading("The Caribbean Reef Economy", level=2)
 
@@ -452,13 +447,16 @@ def add_five_failures(doc):
     )
 
     doc.add_paragraph(
-        "Drawing on Pfalz (2023) and the NGFS Conceptual Framework "
-        "for Nature-Related Risks (2024), we identify five "
-        "structural limitations that render current financial risk "
-        "models inadequate for nature-related risks. Each "
-        "limitation is not merely a data gap but a fundamental "
-        "architectural mismatch between the dynamics of ecological "
-        "systems and the assumptions embedded in financial models."
+        "Financial risk models were built for a world of Gaussian "
+        "shocks, independent hazards, and mean-reverting systems. "
+        "Ecological systems violate all three assumptions. Drawing "
+        "on Pfalz (2023) and the NGFS Conceptual Framework for "
+        "Nature-Related Risks (2024), we identify five structural "
+        "limitations that go beyond data gaps to expose fundamental "
+        "architectural mismatches between the dynamics of ecological "
+        "systems and the assumptions hardwired into financial models. "
+        "Until the architecture changes, better data alone will not "
+        "close the risk gap."
     )
 
     table = doc.add_table(rows=6, cols=3)
@@ -522,9 +520,13 @@ def add_five_failures(doc):
         "Our multi-scale network framework addresses all five "
         "failures simultaneously. By embedding local trophic "
         "dynamics within regional connectivity and applying "
-        "spectral stability theory, we provide a continuous, "
-        "topology-aware measure of distance to ecological "
-        "tipping points, one that detects approaching "
+        "spectral stability theory, the framework replaces "
+        "stationary extrapolation with bifurcation analysis, "
+        "substitutes topology-aware vulnerability for uniform "
+        "exposure assumptions, and connects local collapse "
+        "mechanisms to regional contagion pathways. The result is "
+        "a continuous, structure-aware measure of distance to "
+        "ecological tipping points that detects approaching "
         "instability before it becomes irreversible."
     )
 
@@ -558,39 +560,38 @@ def add_framework_section(doc):
         "At the finest scale, food webs are represented as directed "
         "graphs where nodes are species (or functional guilds) and "
         "edges represent trophic interactions. We characterise each "
-        "web through four complementary lenses:"
+        "web through four complementary lenses, chosen because no "
+        "single metric captures the full geometry of vulnerability."
     )
 
-    scale1 = [
-        ("K-core decomposition ",
-         "peels the network into nested shells of increasing "
-         "connectivity, revealing hierarchical structure. Species "
-         "in the innermost core are the most structurally embedded, "
-         "and their loss triggers the greatest cascading "
-         "disruption (Kitsak et al. 2010, Nature Physics)."),
-        ("Connectance (L/S\u00b2) ",
-         "measures the fraction of realised trophic links. May's "
-         "(1972) complexity-stability paradox showed that random "
-         "networks become unstable as connectance increases, but "
-         "real food webs maintain stability through non-random "
-         "architecture."),
-        ("Robustness (R\u2085\u2080) ",
-         "quantifies the fraction of species that must be removed "
-         "before the largest connected component drops below 50%. "
-         "Following Albert et al. (2000, Nature), we compare "
-         "random failure against targeted attack to reveal the "
-         "'vulnerability gap,' the discrepancy between "
-         "average-case and worst-case resilience."),
-        ("Spectral stability ",
-         "tracks the dominant eigenvalue of the community "
-         "Jacobian through sequential perturbation. When the "
-         "real part crosses zero, the system transitions from "
-         "stable to unstable equilibrium, a mathematical "
-         "tipping point."),
-    ]
-
-    for bold_text, normal_text in scale1:
-        add_bullet_with_bold(doc, bold_text, normal_text)
+    doc.add_paragraph(
+        "K-core decomposition peels the network into nested shells "
+        "of increasing connectivity, revealing which species are "
+        "most structurally embedded and whose loss triggers the "
+        "greatest cascading disruption (Kitsak et al. 2010, Nature "
+        "Physics). Connectance (L/S\u00b2) measures the fraction of "
+        "realised trophic links; May's (1972) complexity-stability "
+        "paradox showed that random networks become unstable as "
+        "connectance increases, but real food webs maintain "
+        "stability through non-random architecture, so connectance "
+        "alone is insufficient without knowing the network's "
+        "structural pattern. Robustness (R\u2085\u2080) quantifies "
+        "the fraction of species that must be removed before the "
+        "largest connected component drops below 50%. Following "
+        "Albert et al. (2000, Nature), we compare random failure "
+        "against targeted attack to reveal the 'vulnerability "
+        "gap,' the discrepancy between average-case and worst-case "
+        "resilience. Finally, spectral stability tracks the "
+        "dominant eigenvalue of the community Jacobian through "
+        "sequential perturbation. When the real part crosses zero, "
+        "the system transitions from stable to unstable "
+        "equilibrium. Together, k-core structure tells us where "
+        "concentration risk lives, connectance calibrates the "
+        "complexity-stability trade-off, robustness reveals the "
+        "gap between benign and adversarial scenarios, and spectral "
+        "analysis provides a continuous distance-to-instability "
+        "metric."
+    )
 
     doc.add_heading(
         "4.2 Scale II: Regional Connectivity", level=2
@@ -617,32 +618,30 @@ def add_framework_section(doc):
         "4.3 Scale III: Cross-Scale Synthesis", level=2
     )
     doc.add_paragraph(
-        "The synthesis combines local fragility (rank-normalized "
+        "The synthesis combines local fragility (a rank-normalized "
         "weighted composite of structural metrics, with automatic "
         "fallback from z-scoring to rank-percentiles when N < 5 "
         "sites) with regional centrality to classify each site "
-        "into a 2\u00d72 risk matrix:"
+        "into a 2\u00d72 risk matrix. The taxonomy maps directly "
+        "onto financial risk concepts."
     )
 
-    categories = [
-        ("Fragile-Central (highest systemic risk): ",
-         "Both locally vulnerable and regionally important. "
-         "Failure propagates through the network. The ecological "
-         "analogue of a G-SIB (Global Systemically Important Bank) "
-         "with inadequate capital buffers."),
-        ("Fragile-Peripheral: ",
-         "Locally at risk but isolated. Conservation priority for "
-         "endemic species but limited contagion potential."),
-        ("Robust-Central: ",
-         "Resilient and well-connected. Buffer "
-         "nodes that stabilise the regional network, functioning "
-         "as ecological 'safe assets.'"),
-        ("Robust-Peripheral: ",
-         "Low systemic concern. Resilient and isolated."),
-    ]
-
-    for bold_text, normal_text in categories:
-        add_bullet_with_bold(doc, bold_text, normal_text)
+    doc.add_paragraph(
+        "Sites classified as Fragile-Central carry the highest "
+        "systemic risk: both locally vulnerable and regionally "
+        "important, their failure propagates through the network. "
+        "In financial terms, a Fragile-Central reef is the "
+        "ecological analogue of a Global Systemically Important "
+        "Bank operating with inadequate capital buffers. "
+        "Fragile-Peripheral sites are locally at risk but "
+        "isolated, making them conservation priorities for endemic "
+        "species while posing limited contagion potential. "
+        "Robust-Central sites are the system's stabilisers: "
+        "resilient and well-connected, they function as ecological "
+        "'safe assets' that buffer the regional network against "
+        "disturbance. Robust-Peripheral sites present low systemic "
+        "concern, being both resilient and isolated."
+    )
 
     doc.add_page_break()
 
@@ -1522,9 +1521,13 @@ def add_financial_section(doc):
     doc.add_paragraph(
         "The timing of this analysis coincides with an "
         "unprecedented convergence of regulatory attention on "
-        "nature-related financial risk. Four major frameworks "
-        "are converging on a common set of requirements that "
-        "our methodology directly addresses:"
+        "nature-related financial risk. Six major frameworks, "
+        "spanning voluntary disclosure, central bank supervision, "
+        "mandatory reporting, and international biodiversity "
+        "governance, are converging on a common set of "
+        "requirements. The table below maps each framework's core "
+        "demand to the specific analytical capability our "
+        "methodology provides."
     )
 
     table = doc.add_table(rows=7, cols=3)
@@ -1657,42 +1660,48 @@ def add_financial_section(doc):
     doc.add_paragraph(
         "Our findings reveal three properties of nature-related "
         "risk that challenge fundamental assumptions in portfolio "
-        "construction:"
+        "construction."
     )
 
-    implications = [
-        ("Concentrated, not diversified: ",
-         "The k-core architecture shows that ecological stability "
-         "depends on a concentrated inner core of ~45% of species. "
-         "Financial portfolios exposed to reef-dependent sectors "
-         "(fisheries, tourism, coastal real estate, insurance) "
-         "inherit this concentration risk. Geographic "
-         "diversification across Caribbean sites provides less "
-         "protection than expected because the same structural "
-         "vulnerability exists everywhere."),
-        ("Correlated through hidden channels: ",
-         "Larval dispersal creates demographic dependencies that "
-         "are invisible to standard financial analysis. A portfolio "
-         "holding tourism assets in both Jamaica and Cuba appears "
-         "geographically diversified, but our connectivity analysis "
-         "shows the two systems share recruitment dependencies. "
-         "Loss of Cuban source reefs would degrade Jamaican "
-         "reef health within 5\u201315 years as recruitment fails, "
-         "a delayed but deterministic correlation."),
-        ("Nonlinear and irreversible: ",
-         "The bifurcation analysis shows that ecosystem response "
-         "to stress is not proportional. Small incremental "
-         "increases in fishing pressure produce small biomass "
-         "changes until the critical threshold, at which point "
-         "the system undergoes a discontinuous collapse. "
-         "Recovery requires reducing pressure below the collapse "
-         "threshold (hysteresis), and accumulated secondary "
-         "extinctions may make full recovery impossible on any "
-         "relevant investment horizon."),
-    ]
+    doc.add_paragraph(
+        "First, the risk is concentrated, not diversified. "
+        "The k-core architecture shows that ecological stability "
+        "depends on a concentrated inner core comprising "
+        "roughly 45% of species. Financial portfolios exposed to "
+        "reef-dependent sectors (fisheries, tourism, coastal real "
+        "estate, insurance) inherit this concentration risk "
+        "directly. Geographic diversification across Caribbean "
+        "sites provides less protection than expected because the "
+        "same structural vulnerability exists at every site."
+    )
 
-    for bold_text, normal_text in implications:
-        add_bullet_with_bold(doc, bold_text, normal_text)
+    doc.add_paragraph(
+        "Second, the risk is correlated through hidden channels. "
+        "Larval dispersal creates demographic dependencies that "
+        "are invisible to standard financial analysis. A portfolio "
+        "holding tourism assets in both Jamaica and Cuba appears "
+        "geographically diversified, but our connectivity analysis "
+        "shows the two systems share recruitment dependencies. "
+        "Loss of Cuban source reefs would degrade Jamaican reef "
+        "health within 5 to 15 years as recruitment fails: a "
+        "delayed but deterministic correlation that no historical "
+        "return series would capture."
+    )
+
+    doc.add_paragraph(
+        "Third, the risk is nonlinear and irreversible. The "
+        "bifurcation analysis shows that ecosystem response to "
+        "stress is not proportional. Small incremental increases "
+        "in fishing pressure produce small biomass changes until "
+        "the critical threshold, at which point the system "
+        "undergoes a discontinuous collapse. Recovery requires "
+        "reducing pressure below the collapse threshold "
+        "(hysteresis), and accumulated secondary extinctions may "
+        "make full recovery impossible on any relevant investment "
+        "horizon. Portfolios that treat nature-dependent cash "
+        "flows as gradually declining assets will be blindsided "
+        "by the step-function loss at the tipping point."
+    )
 
     # 8.4 Caribbean Reef Economy
     doc.add_heading(
@@ -1754,76 +1763,69 @@ def add_conclusions(doc):
         "framework for detecting ecological tipping points that "
         "current financial risk models systematically miss. "
         "Applied to Greater Antilles reef ecosystems, the "
-        "framework reveals:"
+        "framework tells a single, coherent story about how "
+        "structural vulnerability translates into systemic risk."
     )
 
-    conclusions = [
-        "Extreme structural concentration (44\u201349% of species "
-        "in the innermost k-core) creates system-wide "
-        "vulnerability analogous to financial concentration risk.",
-        "A 40% vulnerability gap between random and targeted "
-        "species removal demonstrates that risk models calibrated "
-        "on average-case scenarios dramatically underestimate "
-        "worst-case exposure.",
-        "The 'silent catastrophe,' mathematical instability "
-        "detected by spectral analysis while early warning signals "
-        "remain flat, represents the single most important "
-        "finding for nature-financial risk management: "
-        "conventional monitoring is structurally insufficient.",
-        "Cascade analysis reveals that the loss of any single "
-        "keystone guild triggers 74\u201383% total ecosystem "
-        "collapse, an 'all-or-nothing' dynamic with "
-        "loss-given-default approaching 0.8.",
-        "Regional connectivity creates hidden correlation "
-        "structures that undermine the diversification "
-        "assumptions in portfolio construction.",
-        "Cross-scale synthesis identifies Jamaica's reefs as "
-        "the highest systemic risk node: locally fragile, "
-        "regionally central, and serving as a critical "
-        "stepping stone in the larval dispersal network.",
-    ]
+    doc.add_paragraph(
+        "The story begins with concentration. Extreme structural "
+        "concentration (44 to 49% of species locked into the "
+        "innermost k-core) creates system-wide vulnerability "
+        "analogous to the Herfindahl concentration risk that "
+        "prudential regulators monitor in banking. Because "
+        "real-world stressors exploit network topology, targeted "
+        "species removal collapses the food web 40% faster than "
+        "random failure, revealing a vulnerability gap that "
+        "renders average-case risk models dangerously optimistic. "
+        "The silent catastrophe compounds the problem: spectral "
+        "analysis detects mathematical instability while "
+        "conventional early warning signals remain flat, meaning "
+        "that standard ecological monitoring is structurally "
+        "insufficient to detect approaching collapse. When "
+        "collapse does arrive, it is catastrophic; the loss of "
+        "any single keystone guild triggers 74 to 83% total "
+        "ecosystem collapse, an all-or-nothing dynamic with "
+        "loss-given-default approaching 0.8."
+    )
 
-    for c in conclusions:
-        doc.add_paragraph(c, style='List Bullet')
+    doc.add_paragraph(
+        "The local vulnerabilities propagate regionally through "
+        "larval dispersal, creating hidden correlation structures "
+        "that undermine diversification assumptions in portfolio "
+        "construction. Cross-scale synthesis identifies Jamaica's "
+        "reefs as the highest systemic risk node in the Greater "
+        "Antilles: locally fragile, regionally central, and "
+        "serving as a critical stepping stone in the larval "
+        "dispersal network. Jamaica is the ecological G-SIB, and "
+        "it operates without a lender of last resort."
+    )
 
     doc.add_heading("The Path Forward", level=2)
 
     doc.add_paragraph(
         "Translating the findings into operational risk "
-        "management requires action on three fronts:"
+        "management requires action on three fronts. Regulators "
+        "should mandate the use of network-based stability "
+        "metrics (spectral analysis, cascade vulnerability) in "
+        "nature-risk stress testing, alongside conventional early "
+        "warning signals; the NGFS nature scenarios should "
+        "incorporate bifurcation analysis as a standard scenario "
+        "design tool. Financial institutions should integrate "
+        "ecological network metrics into credit risk assessment "
+        "for nature-dependent sectors, using the fragility-centrality "
+        "classification as a ready-made risk taxonomy for portfolio "
+        "categorisation and treating the vulnerability gap "
+        "(the R\u2085\u2080 difference between random and targeted "
+        "removal) as a calibrated stress testing parameter. The "
+        "research community should extend the framework to "
+        "terrestrial and freshwater ecosystems, integrate it with "
+        "economic input-output models for GDP-dependency "
+        "quantification, and validate predictions against observed "
+        "regime shifts such as the 1983 Diadema die-off and the "
+        "North Atlantic cod collapse. The EcoRiskNetworks.jl "
+        "package provides the computational backbone for this "
+        "research programme."
     )
-
-    future = [
-        ("For regulators: ",
-         "Mandate the use of network-based stability metrics "
-         "(spectral analysis, cascade vulnerability) in "
-         "nature-risk stress testing, alongside conventional "
-         "early warning signals. The NGFS nature scenarios "
-         "should incorporate bifurcation analysis as a standard "
-         "scenario design tool."),
-        ("For financial institutions: ",
-         "Integrate ecological network metrics into "
-         "credit risk assessment for nature-dependent sectors. "
-         "The fragility-centrality classification provides "
-         "a ready-made risk taxonomy for portfolio "
-         "categorisation. Treat the 'vulnerability gap' "
-         "(R\u2085\u2080 difference between random and "
-         "targeted removal) as a stress testing parameter."),
-        ("For the research community: ",
-         "Extend this framework to terrestrial and freshwater "
-         "ecosystems, integrate with economic input-output "
-         "models for GDP-dependency quantification, and "
-         "validate against observed regime shifts "
-         "(e.g., the 1983 Diadema die-off, the North Atlantic "
-         "cod collapse). The EcoRiskNetworks.jl package "
-         "provides the computational backbone for this "
-         "research programme."),
-    ]
-
-    for bold_text, normal_text in future:
-        add_bullet_with_bold(doc, bold_text, normal_text)
-
-    doc.add_paragraph()
 
     p = doc.add_paragraph()
     run = p.add_run(
