@@ -154,6 +154,23 @@
         @test nrow(df) >= 1
     end
 
+    @testset "silent catastrophe burn-in parameter" begin
+        adj = [0 1; 0 0]
+        fw = FoodWeb(adj, ["prey", "pred"])
+        A = [-1.0 -0.5; 0.3 -1.0]
+        r = [1.0, 0.2]
+        modifier = fishing_pressure_modifier([2])
+
+        # With burn-in (default=100), should still produce valid output
+        df = silent_catastrophe_sweep(fw, A, r, [0.0, 1.0];
+            parameter_func=modifier,
+            n_timeseries=50,
+            n_burnin=20,
+            rng=MersenneTwister(42))
+        @test nrow(df) == 2
+        @test all(df.ews_variance .>= 0)
+    end
+
     @testset "fishing_pressure_modifier" begin
         A = [-1.0 0.0; 0.0 -1.0]
         r = [1.0, 0.5]

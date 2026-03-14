@@ -267,7 +267,7 @@ end
 """
     silent_catastrophe_sweep(fw, A, r, param_values;
         parameter_func, noise_amplitude=0.01,
-        n_timeseries=200, rng=nothing)
+        n_timeseries=200, n_burnin=100, rng=nothing)
 
 Sweep a parameter and compute both spectral stability and early
 warning signals (EWS) at each value. Uses Euler-Maruyama on the
@@ -279,6 +279,12 @@ where J is the community Jacobian at equilibrium, X is the
 deviation from equilibrium, and W is N-dimensional Brownian
 motion. EWS (variance, lag-1 autocorrelation) are computed on
 the total community biomass signal X_total(t) = Σᵢ xᵢ(t).
+
+A burn-in period (`n_burnin` steps, default 100) is discarded
+before recording the time series, allowing the OU process to
+reach its stationary distribution. This prevents transient
+dynamics from biasing EWS estimates, which is especially
+important near bifurcation where mixing times are long.
 
 This captures the multivariate structure of the community
 response: compensatory dynamics between species can mask
@@ -297,6 +303,7 @@ function silent_catastrophe_sweep(
     parameter_func::Function,
     noise_amplitude::Float64 = 0.01,
     n_timeseries::Int = 200,
+    n_burnin::Int = 100,
     rng::Union{AbstractRNG,Nothing} = nothing
 )
     _rng = rng === nothing ? MersenneTwister(42) : rng
@@ -340,8 +347,17 @@ function silent_catastrophe_sweep(
         # N-dimensional multivariate OU: dX = J·X dt + σ·dW
         dt = 0.1
         X = zeros(n_surv)
-        ts_total = zeros(n_timeseries)  # total biomass signal
 
+        # Burn-in: run simulation to reach stationary distribution
+        # before recording EWS time series
+        for _ in 1:n_burnin
+            dW = sqrt(dt) .* randn(_rng, n_surv)
+            X .+= J_sub * X .* dt .+
+                noise_amplitude .* dW
+        end
+
+        # Record time series after burn-in
+        ts_total = zeros(n_timeseries)
         for t in 1:n_timeseries
             dW = sqrt(dt) .* randn(_rng, n_surv)
             X .+= J_sub * X .* dt .+

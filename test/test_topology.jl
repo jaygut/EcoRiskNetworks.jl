@@ -89,4 +89,19 @@
         fw_empty = FoodWeb(zeros(Int, 0, 0), String[])
         @test trophic_pagerank(fw_empty) == Float64[]
     end
+
+    @testset "trophic_level with omnivory" begin
+        # Omnivorous web: 1→2, 1→3, 2→3 (3 eats both 1 and 2)
+        adj = zeros(Int, 3, 3)
+        adj[1, 2] = 1  # 1 consumed by 2
+        adj[1, 3] = 1  # 1 consumed by 3
+        adj[2, 3] = 1  # 2 consumed by 3
+        fw = FoodWeb(adj, ["basal", "herb", "omni"])
+
+        tl = trophic_level(fw)
+        @test tl[1] ≈ 1.0        # basal
+        @test tl[2] ≈ 2.0        # eats only basal
+        # Omnivore: eats basal (TL=1) and herb (TL=2) -> TL = 1 + mean(1,2) = 2.5
+        @test tl[3] ≈ 2.5
+    end
 end

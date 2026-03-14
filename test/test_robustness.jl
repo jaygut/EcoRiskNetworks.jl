@@ -90,4 +90,21 @@
         @test haskey(curves, "random")
         @test haskey(curves, "degree")
     end
+
+    @testset "cascade: partial prey loss does not cause extinction" begin
+        # Branching web: species 3 eats both 1 and 2 (two prey)
+        # Removing species 1 should NOT cascade to 3, since 2 remains
+        adj = zeros(Int, 3, 3)
+        adj[1, 3] = 1  # 1 consumed by 3
+        adj[2, 3] = 1  # 2 consumed by 3
+        fw = FoodWeb(adj, ["prey1", "prey2", "consumer"])
+
+        result = sequential_removal(
+            fw, EcologicalRemoval([1]);
+            metric=:cascade_extinction
+        )
+        # After removing prey1, consumer still has prey2
+        # metric_value should reflect 2/3 surviving (not cascade)
+        @test result.metric_value[2] > 0.5
+    end
 end
