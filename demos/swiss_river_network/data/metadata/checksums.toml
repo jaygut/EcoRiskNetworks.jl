@@ -1,0 +1,11 @@
+# SHA-256 checksums for raw data files
+# Computed by 01_fetch_data.jl
+
+[riverdna]
+"DMat.csv" = "1ff0c8e4ebdc4a20d5eb3ff6a2a295002071094706b33682312c778c588855ff"
+"Link.csv" = "f8d0a6620faa14db4f675840ac9f05ec3147699868d358e3a506ca8daf088416"
+"River_DNA.csv" = "2a4a8a7795e2e8bec6ea890564e77b72d546e040dd34fa722be1e508d5c3883d"
+"Func.csv" = "e3417ae09a516cc8c274b312f1a03f215ae4638003237253e5162730259a05ba"
+
+[edith_thur]
+"SitesFunWorks_coordinates.xlsx" = "d5fa313798b5d070d2f9e1f8328a36140a3f93772def20a89136194bfb03777f"

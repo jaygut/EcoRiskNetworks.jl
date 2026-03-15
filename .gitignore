@@ -15,6 +15,16 @@ demos/greater_antilles_case_study/results/
 demos/greater_antilles_case_study/figures/
 demos/greater_antilles_case_study/Manifest.toml
 
+# Swiss river demo (same pattern as Caribbean)
+demos/swiss_river_network/data/raw/
+demos/swiss_river_network/data/processed/
+demos/swiss_river_network/results/
+demos/swiss_river_network/figures/
+demos/swiss_river_network/Manifest.toml
+
+# Root-level generated outputs
+results/
+
 # OS
 .DS_Store
 Thumbs.db

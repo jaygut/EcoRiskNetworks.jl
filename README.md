@@ -1,5 +1,7 @@
 # EcoRiskNetworks.jl
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+
 Multi-scale ecological network risk analysis for nature-related financial risk assessment.
 
 ## Overview
@@ -58,9 +60,25 @@ roles = connectivity_role(cn)
 results = synthesis_table([fw], cn, site_to_unit_mapping)
 ```
 
-## Case Study
+## Case Studies
 
-See `demos/greater_antilles_case_study/` for a manuscript-grade analysis of Caribbean reef ecosystems producing 11 publication-quality figures and a professional executive brief (.docx). The analysis demonstrates that systemic ecological risk emerges from the interaction between local trophic structure and regional connectivity position — the "silent catastrophe" where spectral instability precedes detectable early warning signals.
+### Greater Antilles Caribbean Reefs
+
+See `demos/greater_antilles_case_study/` for a manuscript-grade analysis of Caribbean reef ecosystems (3 sites, 53-106 species). Produces 11 publication-quality figures and a professional executive brief. Demonstrates that systemic ecological risk emerges from the interaction between local trophic structure and regional connectivity — the "silent catastrophe" where spectral instability precedes detectable early warning signals.
+
+### Swiss River Networks
+
+See `demos/swiss_river_network/` for a cross-ecosystem validation using eDNA-derived freshwater food webs from 73 sites across the Thur, Glatt, and Necker catchments (10-91 taxa). Uses dendritic river connectivity and nutrient loading as the primary stressor. Confirms the vulnerability gap (R50 betweenness 0.115 vs random 0.494) generalizes from marine to freshwater systems, with 18 fragile-central sites identified as systemic risk priorities.
+
+## Citation
+
+Preprint forthcoming. If you use this package, please cite:
+
+```
+Gutierrez, J. (2026). EcoRiskNetworks.jl: Multi-scale ecological network risk
+analysis for nature-related financial risk assessment. GitHub repository:
+https://github.com/jaygut/EcoRiskNetworks.jl
+```
 
 ## License
 
